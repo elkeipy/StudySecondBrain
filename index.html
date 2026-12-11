@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Second Brain</title>
+<style>
+  :root{--bg:#fafafa;--fg:#1a1a1a;--card:#fff;--bd:#e3e3e3;--ac:#3b6fe0}
+  @media(prefers-color-scheme:dark){:root{--bg:#15171b;--fg:#e8e8e8;--card:#1e2128;--bd:#323640;--ac:#7aa2ff}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+  main{max-width:960px;margin:0 auto;padding:32px 20px}
+  h1{margin:0 0 4px}
+  p.sub{margin:0 0 20px;opacity:.7}
+  input{width:100%;padding:10px 14px;font-size:16px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:20px}
+  .card{display:block;padding:16px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:inherit;text-decoration:none;transition:.15s}
+  .card:hover{border-color:var(--ac);transform:translateY(-2px)}
+  .card b{display:block;font-size:17px}
+  .card span{font-size:13px;opacity:.7}
+  .empty{opacity:.6;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🧠 Study Second Brain</h1>
+  <p class="sub">공부한 주제들의 interactive 정리 모음</p>
+  <input id="q" placeholder="주제 검색…" autofocus>
+  <!-- 새 주제 추가 시 아래 grid 안에 카드 추가:
+  <a class="card" href="messaging/rabbitmq/index.html" data-tags="메시지큐 amqp"><b>RabbitMQ</b><span>messaging · 메시지 브로커 · 2026-12-11</span></a>
+  -->
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">아직 주제가 없습니다. Claude에게 "○○ 설명해줘"라고 요청해 보세요.</p>
+</main>
+<script>
+  const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')],empty=document.getElementById('empty');
+  function f(){const s=q.value.toLowerCase().trim();let n=0;
+    cards.forEach(c=>{const m=(c.textContent+' '+(c.dataset.tags||'')).toLowerCase().includes(s);c.style.display=m?'':'none';if(m)n++});
+    empty.style.display=n?'none':'block';empty.textContent=cards.length?'검색 결과가 없습니다.':empty.textContent}
+  q.addEventListener('input',f);f();
+</script>
+</body>
+</html>
