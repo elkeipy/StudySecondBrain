@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apache Kafka 개념과 사용법 · Study Second Brain</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bd:#e3e5e8;--ac:#4f46e5;--ac2:#0e7490;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#14171c;--codefg:#e6e6e6;--hl:#eef0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1d2026;--bd:#31353d;--ac:#8b85ff;--ac2:#22d3ee;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--code:#0c0e11;--hl:#24233a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--ac)}
+header.top{padding:28px 20px 12px;max-width:1040px;margin:0 auto}
+header.top .back{font-size:14px;text-decoration:none}
+h1{margin:6px 0 4px;font-size:32px}
+.lead{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:1040px;margin:0 auto;padding:8px 20px;display:flex;gap:6px}
+nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--fg);font-size:14px;border:1px solid transparent}
+nav a:hover,nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1040px;margin:0 auto;padding:8px 20px 60px}
+section{margin:44px 0}
+h2{font-size:24px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
+h3{font-size:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hl);color:var(--ac);border:1px solid var(--ac);margin-right:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--hl);padding:1px 6px;border-radius:5px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:14px 16px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+pre.out{border-radius:10px;border-left:4px solid var(--ok);margin-top:8px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--code);border-radius:10px 10px 0 0;padding:6px 6px 0}
+.tabs button{border:0;background:transparent;color:#9aa0aa;padding:7px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-size:13px}
+.tabs button.on{background:#262a31;color:#fff}
+.tabs .cp{margin-left:auto;color:#a5a0ff}
+.codebox{margin:10px 0}
+button.btn,select,input[type=text]{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--ac)}
+button.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.btn.danger{color:var(--bad)}
+button.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.muted{color:var(--mut);font-size:14px}
+.note{border-left:4px solid var(--ac2);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px}
+.note.warn{border-color:var(--warn)}
+svg text{font-family:inherit}
+.node{cursor:pointer}
+.node rect{fill:var(--card);stroke:var(--bd);stroke-width:2;transition:.15s}
+.node:hover rect,.node.on rect{stroke:var(--ac);fill:var(--hl)}
+.node text{fill:var(--fg);font-size:13px;pointer-events:none}
+.node text.s{font-size:11px;fill:var(--mut)}
+.arrow{stroke:var(--mut);stroke-width:2;fill:none;marker-end:url(#ah)}
+.arrow.dash{stroke-dasharray:5 4}
+#archInfo{min-height:110px;margin-top:10px}
+/* partition sim */
+.plog{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin:6px 0}
+.plog .lb{font-size:13px;font-weight:600}
+.cells{display:flex;gap:3px;overflow-x:auto;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--card);min-height:44px;position:relative}
+.cell{flex:0 0 auto;min-width:40px;height:34px;border-radius:6px;color:#fff;font-size:11px;line-height:1.15;text-align:center;padding:2px 4px;position:relative;animation:pop .35s}
+.cell small{display:block;opacity:.85;font-size:10px}
+.cell.read{opacity:.4}
+.cell.cmA{box-shadow:inset 0 -4px 0 #fff}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.ptag{font-size:11px;color:var(--mut);display:block;font-weight:400}
+.grp{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.cons{border:2px solid var(--bd);border-radius:10px;padding:6px 10px;min-width:120px;background:var(--card);font-size:13px}
+.cons.idle{opacity:.5;border-style:dashed}
+.cons b{display:block}
+.lag{font-weight:700}
+.lag.z{color:var(--ok)}.lag.nz{color:var(--warn)}
+.log{max-height:150px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:8px;padding:8px 12px;margin-top:8px}
+/* replication sim */
+.brokers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.brokers{grid-template-columns:1fr}}
+.broker{border:2px solid var(--bd);border-radius:12px;padding:10px;background:var(--card);transition:.2s}
+.broker.leader{border-color:var(--ac)}
+.broker.dead{opacity:.45;border-style:dashed;border-color:var(--bad)}
+.broker h4{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.badge{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd)}
+.badge.l{background:var(--ac);color:#fff;border-color:var(--ac)}
+.badge.isr{color:var(--ok);border-color:var(--ok)}
+.badge.out{color:var(--bad);border-color:var(--bad)}
+.rlog{display:flex;flex-wrap:wrap;gap:3px;min-height:34px;margin:6px 0}
+.m{font-size:11px;padding:3px 6px;border-radius:5px;background:var(--ac2);color:#fff;animation:pop .3s}
+.m.uncommitted{background:var(--warn)}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{flex:1;min-width:110px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px}
+.stat b{display:block;font-size:22px}
+.stat .bad b{color:var(--bad)}
+/* semantics */
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;padding:7px 14px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-size:14px}
+.seg button.on{background:var(--ac);color:#fff}
+.steps{list-style:none;padding:0;margin:10px 0}
+.steps li{padding:6px 12px;border-left:3px solid var(--bd);margin:3px 0;opacity:.35;transition:.25s;font-size:14px}
+.steps li.on{opacity:1;border-color:var(--ac);background:var(--hl)}
+.steps li.crash{border-color:var(--bad);color:var(--bad)}
+.result{font-weight:600;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hl)}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.q{margin:12px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:4px 0;cursor:pointer}
+.q .opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.q .opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.q .ex{display:none;margin-top:6px;font-size:14px;color:var(--mut)}
+.check label{display:block;padding:6px 4px;border-bottom:1px dashed var(--bd);cursor:pointer}
+.check input{margin-right:8px}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:.3s}
+footer{max-width:1040px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../index.html">← 목차</a>
+  <h1>🌊 Apache Kafka</h1>
+  <p class="lead">이벤트를 <b>지워지지 않는 로그(append-only log)</b>로 저장하고, 여러 소비자가 각자 속도로 다시 읽어가는 분산 이벤트 스트리밍 플랫폼. 개념 → 구조 → 파티션/컨슈머 그룹 → 복제/신뢰성 → 실전 코드까지.</p>
+</header>
+<nav><div class="in" id="nav">
+  <a href="#concept">개념</a><a href="#why">왜 필요한가</a><a href="#arch">구조</a><a href="#partition">파티션·그룹 시뮬레이터</a><a href="#repl">복제·acks 시뮬레이터</a><a href="#semantics">전달 보장</a><a href="#code">사용법</a><a href="#ops">운영/CLI</a><a href="#pitfall">함정/Best practice</a><a href="#compare">비교</a><a href="#summary">요약·체크리스트</a><a href="#quiz">퀴즈</a>
+</div></nav>
+<main>
+
+<section id="concept">
+  <h2>1. 개념: Kafka란?</h2>
+  <p><b>Apache Kafka</b>는 LinkedIn에서 시작해 Apache 재단 프로젝트가 된 <b>분산 이벤트 스트리밍 플랫폼(distributed event streaming platform)</b>입니다. 핵심은 아주 단순한 자료구조인 <b>로그(log)</b>입니다. 메시지(=이벤트, record)는 끝에만 추가(append)되고, 각 레코드는 증가하는 번호 <b>offset</b>을 받습니다.</p>
+  <div class="grid">
+    <div class="card"><span class="pill">저장</span><b>읽어도 지워지지 않는다</b><p class="muted">큐(queue)와 달리 소비해도 삭제되지 않고, <b>보존 기간(retention, 기본 7일)</b>이나 크기 기준으로만 삭제됩니다. 그래서 과거 데이터를 <b>재처리(replay)</b>할 수 있습니다.</p></div>
+    <div class="card"><span class="pill">확장</span><b>파티션으로 수평 확장</b><p class="muted">토픽(topic)은 여러 <b>파티션(partition)</b>으로 나뉘어 브로커들에 분산됩니다. 파티션 수만큼 병렬로 쓰고 읽을 수 있습니다.</p></div>
+    <div class="card"><span class="pill">소비</span><b>Pull + 오프셋 관리</b><p class="muted">소비자(consumer)가 브로커에서 직접 가져가며(pull), "어디까지 읽었는지(committed offset)"를 기록합니다. 그룹마다 독립적으로 읽습니다.</p></div>
+    <div class="card"><span class="pill">내구성</span><b>복제(replication)</b><p class="muted">파티션마다 leader 1개 + follower들이 복제본을 유지합니다. 브로커가 죽어도 ISR 안의 복제본이 leader를 이어받습니다.</p></div>
+  </div>
+  <div class="note">한 줄 요약: <b>Kafka = 파티션된, 복제되는, 보존되는 커밋 로그</b>. 메시지 브로커이자 동시에 "이벤트 저장소"입니다.</div>
+  <h3>핵심 용어</h3>
+  <div class="tblwrap"><table>
+    <tr><th>용어</th><th>의미</th></tr>
+    <tr><td>Record (event, message)</td><td>key, value, timestamp, headers로 구성된 데이터 한 건</td></tr>
+    <tr><td>Topic</td><td>레코드를 분류하는 이름 붙은 로그 묶음 (예: <code>orders</code>)</td></tr>
+    <tr><td>Partition</td><td>토픽을 나눈 단위. <b>파티션 안에서만 순서가 보장</b>됨</td></tr>
+    <tr><td>Offset</td><td>파티션 안에서 레코드의 위치 번호 (0, 1, 2…)</td></tr>
+    <tr><td>Broker</td><td>파티션을 저장하고 요청을 처리하는 Kafka 서버 한 대</td></tr>
+    <tr><td>Producer / Consumer</td><td>쓰는 쪽 / 읽는 쪽 클라이언트</td></tr>
+    <tr><td>Consumer Group</td><td>같은 <code>group.id</code>의 소비자 집합. 파티션을 나눠 맡아 병렬 처리</td></tr>
+    <tr><td>Replica / ISR</td><td>파티션 복제본 / 리더와 동기화된 복제본 집합(In-Sync Replicas)</td></tr>
+    <tr><td>KRaft Controller</td><td>클러스터 메타데이터(토픽, 리더 선출 등)를 Raft로 관리하는 컨트롤러. Kafka 4.0부터 ZooKeeper 대신 KRaft만 지원</td></tr>
+  </table></div>
+</section>
+
+<section id="why">
+  <h2>2. 왜 필요한가</h2>
+  <div class="grid">
+    <div class="card"><b>😵 Before: 점대점(point-to-point) 연동 지옥</b><p class="muted">주문 서비스가 결제·재고·알림·검색·분석 시스템에 각각 API를 호출 → N×M개의 연결, 하나가 느려지면 전체가 막힘.</p></div>
+    <div class="card"><b>😌 After: 이벤트 허브</b><p class="muted">주문 서비스는 <code>orders</code> 토픽에 이벤트만 발행. 필요한 시스템이 각자 구독. 새 소비자가 추가돼도 생산자는 그대로.</p></div>
+  </div>
+  <h3>대표 사용처</h3>
+  <ul>
+    <li><b>이벤트 기반 마이크로서비스(Event-driven architecture)</b>: 서비스 간 비동기 통신, 디커플링</li>
+    <li><b>로그/메트릭 수집 파이프라인</b>: 수많은 서버의 로그를 모아 Elasticsearch, 데이터 레이크로 전달</li>
+    <li><b>CDC(Change Data Capture)</b>: Debezium 등으로 DB 변경을 이벤트로 흘려보내기</li>
+    <li><b>스트림 처리</b>: Kafka Streams, Flink로 실시간 집계·조인·이상 탐지</li>
+    <li><b>이벤트 소싱 / 감사 로그</b>: 보존·재처리가 가능하다는 특성 활용 (log compaction)</li>
+  </ul>
+</section>
+
+<section id="arch">
+  <h2>3. 구조: 클릭해서 살펴보기</h2>
+  <p class="muted">각 구성 요소를 클릭하면 설명이 나옵니다.</p>
+  <div class="card" style="overflow-x:auto">
+  <svg viewBox="0 0 900 400" width="100%" style="min-width:640px" role="img" aria-label="Kafka 아키텍처">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor" style="color:var(--mut)"/></marker></defs>
+    <g class="node" data-k="producer"><rect x="10" y="110" width="140" height="56" rx="10"/><text x="80" y="135" text-anchor="middle">Producer A</text><text class="s" x="80" y="153" text-anchor="middle">주문 서비스</text></g>
+    <g class="node" data-k="producer"><rect x="10" y="230" width="140" height="56" rx="10"/><text x="80" y="255" text-anchor="middle">Producer B</text><text class="s" x="80" y="273" text-anchor="middle">결제 서비스</text></g>
+    <g class="node" data-k="controller"><rect x="300" y="10" width="300" height="44" rx="10"/><text x="450" y="37" text-anchor="middle">KRaft Controller Quorum (메타데이터)</text></g>
+    <rect x="200" y="80" width="500" height="300" rx="14" fill="none" stroke="var(--bd)" stroke-dasharray="6 5"/>
+    <text x="215" y="100" style="fill:var(--mut);font-size:12px">Kafka Cluster</text>
+    <g class="node" data-k="broker"><rect x="220" y="112" width="150" height="250" rx="10"/><text x="295" y="134" text-anchor="middle">Broker 1</text></g>
+    <g class="node" data-k="broker"><rect x="385" y="112" width="150" height="250" rx="10"/><text x="460" y="134" text-anchor="middle">Broker 2</text></g>
+    <g class="node" data-k="broker"><rect x="550" y="112" width="140" height="250" rx="10"/><text x="620" y="134" text-anchor="middle">Broker 3</text></g>
+    <g class="node" data-k="leader"><rect x="232" y="150" width="126" height="40" rx="7"/><text x="295" y="175" text-anchor="middle">P0 ★ leader</text></g>
+    <g class="node" data-k="follower"><rect x="232" y="200" width="126" height="40" rx="7"/><text x="295" y="225" text-anchor="middle">P1 follower</text></g>
+    <g class="node" data-k="follower"><rect x="232" y="250" width="126" height="40" rx="7"/><text x="295" y="275" text-anchor="middle">P2 follower</text></g>
+    <g class="node" data-k="follower"><rect x="397" y="150" width="126" height="40" rx="7"/><text x="460" y="175" text-anchor="middle">P0 follower</text></g>
+    <g class="node" data-k="leader"><rect x="397" y="200" width="126" height="40" rx="7"/><text x="460" y="225" text-anchor="middle">P1 ★ leader</text></g>
+    <g class="node" data-k="follower"><rect x="397" y="250" width="126" height="40" rx="7"/><text x="460" y="275" text-anchor="middle">P2 follower</text></g>
+    <g class="node" data-k="follower"><rect x="560" y="150" width="120" height="40" rx="7"/><text x="620" y="175" text-anchor="middle">P0 follower</text></g>
+    <g class="node" data-k="follower"><rect x="560" y="200" width="120" height="40" rx="7"/><text x="620" y="225" text-anchor="middle">P1 follower</text></g>
+    <g class="node" data-k="leader"><rect x="560" y="250" width="120" height="40" rx="7"/><text x="620" y="275" text-anchor="middle">P2 ★ leader</text></g>
+    <g class="node" data-k="topic"><rect x="232" y="310" width="448" height="40" rx="7"/><text x="456" y="335" text-anchor="middle">Topic "orders" = P0 + P1 + P2 (replication.factor=3)</text></g>
+    <g class="node" data-k="group"><rect x="740" y="100" width="150" height="110" rx="10"/><text x="815" y="124" text-anchor="middle">Consumer Group</text><text class="s" x="815" y="144" text-anchor="middle">"order-service"</text><text class="s" x="815" y="166" text-anchor="middle">C1 ← P0, P1</text><text class="s" x="815" y="184" text-anchor="middle">C2 ← P2</text></g>
+    <g class="node" data-k="group2"><rect x="740" y="240" width="150" height="80" rx="10"/><text x="815" y="264" text-anchor="middle">Consumer Group</text><text class="s" x="815" y="284" text-anchor="middle">"analytics"</text><text class="s" x="815" y="302" text-anchor="middle">C1 ← P0,P1,P2</text></g>
+    <path class="arrow" d="M150,138 L230,170"/>
+    <path class="arrow" d="M150,258 L395,222"/>
+    <path class="arrow" d="M690,175 L738,150"/>
+    <path class="arrow" d="M690,270 L738,280"/>
+    <path class="arrow dash" d="M450,54 L450,110"/>
+  </svg>
+  </div>
+  <div class="card" id="archInfo"><b>👆 위 그림의 요소를 클릭하세요.</b><p class="muted">Producer, Broker, Partition(leader/follower), Topic, Consumer Group, KRaft Controller</p></div>
+</section>
+
+<section id="partition">
+  <h2>4. 파티션 · 키 · 컨슈머 그룹 시뮬레이터</h2>
+  <p>Producer는 레코드의 <b>key</b>를 해시해서 파티션을 고릅니다: <code>toPositive(murmur2(keyBytes)) % numPartitions</code>. 그래서 <b>같은 key는 항상 같은 파티션</b> → 그 key의 순서가 보장됩니다. key가 없으면(null) 최신 클라이언트는 <b>sticky 파티셔너</b>로 한 파티션에 배치(batch)를 채운 뒤 다른 파티션으로 넘어갑니다.</p>
+  <div class="card">
+    <div class="row">
+      <label>파티션 수 <select id="pCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label>
+      <input type="text" id="pKey" value="user-1" size="10" placeholder="key (빈칸=null)">
+      <input type="text" id="pVal" value="주문" size="8" placeholder="value">
+      <button class="btn pri" id="pSend">발행(send)</button>
+      <button class="btn" id="pBurst">랜덤 10건</button>
+      <button class="btn danger" id="pReset">초기화</button>
+    </div>
+    <div class="muted" id="pHash">key를 입력하고 발행해 보세요. 실제 Kafka와 같은 murmur2 해시를 계산합니다.</div>
+    <div id="pLogs" style="margin-top:8px"></div>
+    <h3>Consumer Group</h3>
+    <div class="row">
+      <b>그룹 "order-service"</b>
+      <label>컨슈머 수 <input type="range" id="cCount" min="1" max="8" value="2"> <span id="cCountV">2</span></label>
+      <button class="btn pri" id="pollA">poll + commit</button>
+    </div>
+    <div class="grp" id="grpA"></div>
+    <div class="row">
+      <b>그룹 "analytics"</b> <span class="muted">(컨슈머 1개, 독립된 오프셋)</span>
+      <button class="btn" id="pollB">poll + commit</button>
+      <button class="btn" id="rewindB">오프셋 0으로 되감기(replay)</button>
+    </div>
+    <div class="grp" id="grpB"></div>
+    <div class="log" id="pLog"></div>
+  </div>
+  <div class="note">관찰 포인트: ① 컨슈머 수를 파티션 수보다 늘리면 남는 컨슈머는 <b>놀고(idle)</b> 있습니다 → 병렬도의 상한 = 파티션 수. ② 두 그룹은 같은 데이터를 <b>각자 독립적으로</b> 읽습니다(pub/sub). ③ 읽어도 로그는 지워지지 않아 되감기가 가능합니다. ④ 파티션 수를 바꾸면 key→파티션 매핑이 달라집니다(초기화됨). 실제 운영에서도 파티션을 늘리면 key 순서 보장이 깨질 수 있습니다.</div>
+  <p class="muted">※ 할당은 이해를 돕기 위해 단순 round-robin 방식으로 표시합니다. 실제 할당은 assignor(range, cooperative-sticky 등) 또는 KIP-848 새 프로토콜에서는 브로커(group coordinator)가 결정합니다.</p>
+</section>
+
+<section id="repl">
+  <h2>5. 복제 · ISR · acks 시뮬레이터</h2>
+  <p>파티션 하나(replication.factor=3)의 리더/팔로워를 다룹니다. 팔로워는 리더에게서 데이터를 가져와(fetch) 복제하는데, 여기서는 약 <b>1.5초</b> 지연이 있습니다. 복제가 끝나기 전에 리더를 죽여 보세요.</p>
+  <div class="card">
+    <div class="row">
+      <label>acks <select id="rAcks"><option value="0">0 (안 기다림)</option><option value="1">1 (리더만)</option><option value="all" selected>all (ISR 전체)</option></select></label>
+      <label>min.insync.replicas <select id="rMin"><option>1</option><option selected>2</option><option>3</option></select></label>
+      <button class="btn pri" id="rSend">메시지 발행</button>
+      <button class="btn danger" id="rReset">초기화</button>
+    </div>
+    <div class="brokers" id="rBrokers"></div>
+    <div class="stat">
+      <div><b id="sAcked">0</b>성공 응답(ack)</div>
+      <div><b id="sErr">0</b>발행 실패(에러)</div>
+      <div><b id="sHW">0</b>High Watermark<br><span class="muted">(소비자에게 보이는 끝)</span></div>
+      <div class="bad"><b id="sLost">0</b>ack 받았는데 유실</div>
+    </div>
+    <div class="log" id="rLog"></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div class="card"><b>acks=0</b><p class="muted">응답을 기다리지 않음. 가장 빠르지만 유실을 알 방법이 없음.</p></div>
+    <div class="card"><b>acks=1</b><p class="muted">리더 디스크(페이지 캐시) 기록 후 응답. 복제 전에 리더가 죽으면 <b>ack 받은 메시지가 유실</b>될 수 있음.</p></div>
+    <div class="card"><b>acks=all (-1)</b><p class="muted">ISR 전원이 받은 뒤 응답. <code>min.insync.replicas=2</code>와 함께 쓰면 브로커 1대 장애에도 유실 없음. Kafka 3.0부터 producer 기본값.</p></div>
+  </div>
+  <div class="note warn"><b>권장 조합</b>: <code>replication.factor=3</code> + <code>min.insync.replicas=2</code> + <code>acks=all</code> + <code>enable.idempotence=true</code>. ISR이 min.insync 미만이 되면 쓰기가 <code>NotEnoughReplicas</code>로 거부됩니다(가용성보다 일관성 우선). <code>unclean.leader.election.enable=false</code>(기본)이면 ISR 밖의 뒤처진 복제본은 리더가 되지 않습니다.</div>
+</section>
+
+<section id="semantics">
+  <h2>6. 전달 보장 (Delivery Semantics)</h2>
+  <p>소비자가 <b>언제 오프셋을 커밋하느냐</b>에 따라 장애 시 결과가 달라집니다. 메시지 1~5를 처리하던 중 <b>3번 처리 도중 컨슈머가 죽는</b> 상황을 재생해 보세요.</p>
+  <div class="card">
+    <div class="seg" id="semSeg"><button data-s="amo" class="on">At-most-once</button><button data-s="alo">At-least-once</button><button data-s="eos">Exactly-once</button></div>
+    <div class="row"><button class="btn pri" id="semPlay">▶ 시나리오 재생</button></div>
+    <ul class="steps" id="semSteps"></ul>
+    <div class="result" id="semResult"></div>
+  </div>
+  <div class="tblwrap" style="margin-top:12px"><table>
+    <tr><th>보장 수준</th><th>방법</th><th>장애 시</th><th>언제 쓰나</th></tr>
+    <tr><td>At-most-once</td><td>처리 <b>전</b>에 커밋</td><td>유실 가능, 중복 없음</td><td>메트릭 샘플 등 일부 유실 허용</td></tr>
+    <tr><td>At-least-once</td><td>처리 <b>후</b>에 커밋 (가장 흔함)</td><td>유실 없음, <b>중복 가능</b></td><td>대부분. 소비 로직을 <b>멱등(idempotent)</b>하게 설계</td></tr>
+    <tr><td>Exactly-once (EOS)</td><td>idempotent producer + <b>transactions</b> + <code>isolation.level=read_committed</code></td><td>Kafka→Kafka 처리에서 결과가 정확히 1번 반영</td><td>Kafka Streams, consume-transform-produce 파이프라인</td></tr>
+  </table></div>
+  <div class="note">EOS는 "Kafka 안에서 읽고-처리하고-쓰기"에 대한 보장입니다. 외부 DB에 쓰는 경우는 DB 트랜잭션에 오프셋을 함께 저장하거나, 고유 키로 upsert하는 등 멱등 처리가 필요합니다.</div>
+</section>
+
+<section id="code">
+  <h2>7. 실전 사용법</h2>
+  <h3>7-1. 로컬에 Kafka 띄우기 (KRaft, 단일 노드)</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="docker run"><code># 공식 이미지 apache/kafka: 기본 설정으로 KRaft 단일 노드(broker+controller)가 뜸
+docker run -d --name kafka -p 9092:9092 apache/kafka:latest
+
+# CLI 스크립트는 컨테이너 안 /opt/kafka/bin 에 있음
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list</code></pre>
+    <pre data-name="토픽 생성/확인"><code>docker exec -it kafka /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --create --topic orders --partitions 3 --replication-factor 1
+
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 --describe --topic orders</code></pre>
+    <pre data-name="콘솔 producer/consumer"><code># key:value 형태로 입력 (예: user-1:주문생성)
+/opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders \
+  --property parse.key=true --property key.separator=:
+
+# 다른 터미널에서 처음부터 읽기
+/opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders \
+  --group demo --from-beginning \
+  --property print.key=true --property print.partition=true</code></pre>
+  </div>
+  <p class="muted">토픽 describe 출력 예시 (단일 노드이므로 Leader/Replicas/Isr가 모두 1):</p>
+  <pre class="out"><code>Topic: orders  TopicId: 3vX...  PartitionCount: 3  ReplicationFactor: 1  Configs:
+    Topic: orders  Partition: 0  Leader: 1  Replicas: 1  Isr: 1
+    Topic: orders  Partition: 1  Leader: 1  Replicas: 1  Isr: 1
+    Topic: orders  Partition: 2  Leader: 1  Replicas: 1  Isr: 1</code></pre>
+
+  <h3>7-2. Producer / Consumer 코드</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="Java Producer"><code>import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.serialization.StringSerializer;
+import java.util.Properties;
+
+public class OrderProducer {
+  public static void main(String[] args) {
+    Properties props = new Properties();
+    props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+    props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+    props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+    props.put(ProducerConfig.ACKS_CONFIG, "all");              // 3.0+ 기본값이지만 명시 권장
+    props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true); // 재시도 시 중복 방지
+    props.put(ProducerConfig.LINGER_MS_CONFIG, 10);            // 배치로 모아 보내기 (처리량↑)
+
+    try (KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;&gt;(props)) {
+      for (int i = 1; i &lt;= 3; i++) {
+        // key = userId → 같은 사용자 주문은 같은 파티션 → 순서 보장
+        ProducerRecord&lt;String, String&gt; rec =
+            new ProducerRecord&lt;&gt;("orders", "user-42", "{\"orderId\":" + (1000 + i) + "}");
+        producer.send(rec, (md, ex) -&gt; {               // 비동기 전송 + 콜백
+          if (ex != null) ex.printStackTrace();
+          else System.out.printf("sent partition=%d offset=%d%n", md.partition(), md.offset());
+        });
+      }
+      producer.flush();
+    }
+  }
+}</code></pre>
+    <pre data-name="Java Consumer"><code>import org.apache.kafka.clients.consumer.*;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import java.time.Duration;
+import java.util.*;
+
+public class OrderConsumer {
+  public static void main(String[] args) {
+    Properties props = new Properties();
+    props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+    props.put(ConsumerConfig.GROUP_ID_CONFIG, "order-service");
+    props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+    props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+    props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);   // 처리 후 직접 커밋
+    props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest"); // 커밋 없을 때 처음부터 (기본 latest)
+    // props.put("group.protocol", "consumer"); // KIP-848 새 리밸런스 프로토콜 (4.0 GA, opt-in)
+
+    try (KafkaConsumer&lt;String, String&gt; consumer = new KafkaConsumer&lt;&gt;(props)) {
+      consumer.subscribe(List.of("orders"));
+      while (true) {
+        ConsumerRecords&lt;String, String&gt; records = consumer.poll(Duration.ofMillis(500));
+        for (ConsumerRecord&lt;String, String&gt; r : records) {
+          System.out.printf("p=%d off=%d key=%s value=%s%n",
+              r.partition(), r.offset(), r.key(), r.value());
+          // process(r);  ← 멱등하게!
+        }
+        if (!records.isEmpty()) consumer.commitSync();  // at-least-once
+      }
+    }
+  }
+}</code></pre>
+    <pre data-name="Python (confluent-kafka)"><code># pip install confluent-kafka
+from confluent_kafka import Producer, Consumer
+
+p = Producer({"bootstrap.servers": "localhost:9092",
+              "acks": "all", "enable.idempotence": True})
+
+def on_delivery(err, msg):
+    if err: print("failed:", err)
+    else:   print(f"sent partition={msg.partition()} offset={msg.offset()}")
+
+for i in range(3):
+    p.produce("orders", key="user-42", value=f'{{"orderId":{1001+i}}}', callback=on_delivery)
+p.flush()
+
+c = Consumer({"bootstrap.servers": "localhost:9092",
+              "group.id": "order-service",
+              "auto.offset.reset": "earliest",
+              "enable.auto.commit": False})
+c.subscribe(["orders"])
+try:
+    while True:
+        msg = c.poll(1.0)
+        if msg is None: continue
+        if msg.error(): print(msg.error()); continue
+        print(msg.partition(), msg.offset(), msg.key().decode(), msg.value().decode())
+        c.commit(message=msg, asynchronous=False)   # 처리 후 커밋
+finally:
+    c.close()</code></pre>
+    <pre data-name="Spring Kafka"><code>// application.yml
+// spring.kafka.bootstrap-servers: localhost:9092
+// spring.kafka.consumer.group-id: order-service
+// spring.kafka.consumer.auto-offset-reset: earliest
+
+@Service
+@RequiredArgsConstructor
+public class OrderEvents {
+  private final KafkaTemplate&lt;String, String&gt; kafkaTemplate;
+
+  public void publish(String userId, String json) {
+    kafkaTemplate.send("orders", userId, json)          // CompletableFuture 반환 (Spring Kafka 3.x)
+        .whenComplete((res, ex) -&gt; {
+          if (ex == null) log.info("offset={}", res.getRecordMetadata().offset());
+        });
+  }
+
+  @KafkaListener(topics = "orders", groupId = "order-service", concurrency = "3")
+  public void onOrder(ConsumerRecord&lt;String, String&gt; rec) {
+    log.info("p={} off={} {}", rec.partition(), rec.offset(), rec.value());
+  }
+}</code></pre>
+  </div>
+  <p class="muted">Java Producer/Consumer 실행 결과 예시 (같은 key라 모두 같은 파티션, offset 연속):</p>
+  <pre class="out"><code>sent partition=1 offset=0
+sent partition=1 offset=1
+sent partition=1 offset=2
+
+p=1 off=0 key=user-42 value={"orderId":1001}
+p=1 off=1 key=user-42 value={"orderId":1002}
+p=1 off=2 key=user-42 value={"orderId":1003}</code></pre>
+
+  <h3>7-3. Exactly-once: consume → transform → produce 트랜잭션</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="Java Transactions"><code>producerProps.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "order-enricher-1"); // 인스턴스별 고유
+consumerProps.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
+consumerProps.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+
+producer.initTransactions();
+while (true) {
+  ConsumerRecords&lt;String, String&gt; records = consumer.poll(Duration.ofMillis(500));
+  if (records.isEmpty()) continue;
+  producer.beginTransaction();
+  try {
+    Map&lt;TopicPartition, OffsetAndMetadata&gt; offsets = new HashMap&lt;&gt;();
+    for (ConsumerRecord&lt;String, String&gt; r : records) {
+      producer.send(new ProducerRecord&lt;&gt;("orders-enriched", r.key(), enrich(r.value())));
+      offsets.put(new TopicPartition(r.topic(), r.partition()),
+                  new OffsetAndMetadata(r.offset() + 1));      // "다음에 읽을" 오프셋
+    }
+    // 출력 레코드와 입력 오프셋 커밋을 하나의 트랜잭션으로 묶음
+    producer.sendOffsetsToTransaction(offsets, consumer.groupMetadata());
+    producer.commitTransaction();
+  } catch (Exception e) {
+    producer.abortTransaction();   // 실제 코드에선 ProducerFencedException 등은 close 후 재생성
+  }
+}</code></pre>
+  </div>
+</section>
+
+<section id="ops">
+  <h2>8. 운영 · CLI</h2>
+  <div class="codebox" data-tabs>
+    <pre data-name="컨슈머 랙 확인"><code>/opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
+  --describe --group order-service</code></pre>
+    <pre data-name="오프셋 리셋(재처리)"><code># 그룹의 컨슈머를 모두 멈춘 뒤 실행해야 함. --dry-run 으로 먼저 확인
+/opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
+  --group order-service --topic orders \
+  --reset-offsets --to-earliest --execute
+
+# 특정 시각부터 다시 읽기
+#   --reset-offsets --to-datetime 2026-12-01T00:00:00.000 --execute</code></pre>
+    <pre data-name="토픽 설정 변경"><code># 보존 기간 3일로 변경
+/opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 \
+  --alter --entity-type topics --entity-name orders \
+  --add-config retention.ms=259200000
+
+# 파티션 증가 (감소는 불가! key→파티션 매핑이 바뀜에 주의)
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --alter --topic orders --partitions 6</code></pre>
+  </div>
+  <p class="muted">컨슈머 그룹 describe 출력 예시 — <b>LAG = LOG-END-OFFSET − CURRENT-OFFSET</b>, 랙이 계속 커지면 소비가 생산을 못 따라가는 것:</p>
+  <pre class="out"><code>GROUP          TOPIC   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG   CONSUMER-ID       HOST         CLIENT-ID
+order-service  orders  0          1520            1520            0     consumer-1-a1b2   /172.18.0.5  consumer-1
+order-service  orders  1          1488            1532            44    consumer-1-a1b2   /172.18.0.5  consumer-1
+order-service  orders  2          1490            1490            0     consumer-2-c3d4   /172.18.0.6  consumer-2</code></pre>
+  <h3>꼭 알아둘 설정</h3>
+  <div class="tblwrap"><table>
+    <tr><th>설정</th><th>위치</th><th>기본값</th><th>설명</th></tr>
+    <tr><td><code>retention.ms</code> / <code>log.retention.hours</code></td><td>토픽/브로커</td><td>7일 (168h)</td><td>보존 기간. 지나면 세그먼트 단위로 삭제</td></tr>
+    <tr><td><code>cleanup.policy</code></td><td>토픽</td><td>delete</td><td><code>compact</code>면 key별 최신 값만 남김 (상태 저장용 토픽)</td></tr>
+    <tr><td><code>min.insync.replicas</code></td><td>토픽/브로커</td><td>1</td><td>acks=all 쓰기에 필요한 최소 ISR 수. 운영은 보통 2</td></tr>
+    <tr><td><code>acks</code></td><td>producer</td><td>all (3.0+)</td><td>0 / 1 / all</td></tr>
+    <tr><td><code>enable.idempotence</code></td><td>producer</td><td>true (3.0+)</td><td>재시도로 인한 중복·순서 뒤바뀜 방지</td></tr>
+    <tr><td><code>auto.offset.reset</code></td><td>consumer</td><td>latest</td><td>커밋된 오프셋이 없을 때 시작 위치 (earliest/latest/none)</td></tr>
+    <tr><td><code>enable.auto.commit</code></td><td>consumer</td><td>true</td><td>주기적 자동 커밋 (처리 완료와 무관하게 커밋될 수 있음)</td></tr>
+    <tr><td><code>max.poll.interval.ms</code></td><td>consumer</td><td>300000 (5분)</td><td>poll 간격이 이보다 길면 그룹에서 쫓겨나 리밸런스</td></tr>
+  </table></div>
+</section>
+
+<section id="pitfall">
+  <h2>9. 흔한 함정 / Best practice</h2>
+  <details><summary>❌ "전체 토픽의 순서가 보장된다"고 생각한다</summary><p>순서는 <b>파티션 안에서만</b> 보장됩니다. 순서가 필요한 단위(사용자, 주문, 계좌)를 <b>key</b>로 지정하세요. 토픽 전체 순서가 꼭 필요하면 파티션 1개뿐인데, 그러면 병렬성을 잃습니다.</p></details>
+  <details><summary>❌ 파티션 수를 나중에 마구 늘린다</summary><p><code>hash(key) % N</code>에서 N이 바뀌면 같은 key가 다른 파티션으로 갑니다 → 그 key의 순서가 일시적으로 깨지고 compact 토픽의 의미가 흐려집니다. 처음에 예상 처리량(목표 처리량 ÷ 컨슈머 1개 처리량) 기준으로 여유 있게 잡으세요. 파티션은 줄일 수 없습니다.</p></details>
+  <details><summary>❌ 파티션보다 컨슈머를 더 띄워서 처리량을 올리려 한다</summary><p>한 그룹 안에서 파티션 하나는 컨슈머 하나만 맡습니다. 파티션 3개에 컨슈머 5개면 2개는 놉니다. (4.2에서 production-ready가 된 <b>share group(Queues for Kafka, KIP-932)</b>은 이 제약 없이 큐처럼 레코드 단위로 나눠 받는 별도 모델입니다.)</p></details>
+  <details><summary>❌ 처리 시간이 긴데 max.poll.interval.ms를 신경 쓰지 않는다</summary><p>한 번 poll한 배치를 처리하는 데 5분(기본)을 넘기면 컨슈머가 그룹에서 제외 → 리밸런스 → 다른 컨슈머가 같은 메시지를 다시 처리(중복) → 무한 반복 가능. <code>max.poll.records</code>를 줄이거나 처리를 별도 워커로 분리하세요.</p></details>
+  <details><summary>❌ auto commit + 비동기 처리로 "처리 안 된 메시지"를 커밋한다</summary><p>자동 커밋은 처리 완료 여부와 상관없이 poll 시점 기준으로 커밋합니다. 다른 스레드로 넘겨 처리하면 처리 전에 커밋돼 유실될 수 있습니다. 중요 데이터는 <code>enable.auto.commit=false</code> + 처리 후 커밋.</p></details>
+  <details><summary>❌ 소비 로직이 멱등하지 않다</summary><p>at-least-once에서는 리밸런스·재시작 때 중복이 반드시 생깁니다. 이벤트 ID로 중복 체크, upsert, 버전 비교 등으로 <b>멱등 처리</b>하세요.</p></details>
+  <details><summary>❌ 큰 메시지(수 MB 이상)를 그대로 넣는다</summary><p>기본 최대 메시지 크기는 약 1MB입니다. 큰 파일은 S3 같은 저장소에 두고 Kafka에는 참조(URL, ID)만 넣는 <b>claim-check 패턴</b>을 쓰세요.</p></details>
+  <details><summary>❌ 처리 실패 메시지 때문에 파티션 전체가 막힌다 (poison pill)</summary><p>역직렬화 실패나 비즈니스 오류 메시지를 계속 재시도하면 뒤 메시지가 진행되지 않습니다. 재시도 횟수 제한 후 <b>DLT(Dead Letter Topic)</b>로 보내세요 (Spring Kafka의 <code>DefaultErrorHandler</code> + <code>DeadLetterPublishingRecoverer</code> 등).</p></details>
+  <details><summary>✅ 운영 Best practice 모음</summary><ul>
+    <li>RF=3, <code>min.insync.replicas=2</code>, <code>acks=all</code>, idempotence on</li>
+    <li>스키마 관리: Avro/Protobuf + Schema Registry로 호환성 규칙(backward 등) 강제</li>
+    <li>모니터링: consumer lag, under-replicated partitions, request latency, 디스크 사용량</li>
+    <li>토픽 자동 생성(<code>auto.create.topics.enable</code>) 끄고 명시적으로 생성</li>
+    <li>토픽 이름 규칙 정하기 (예: <code>&lt;도메인&gt;.&lt;엔티티&gt;.&lt;이벤트&gt;</code>)</li>
+  </ul></details>
+</section>
+
+<section id="compare">
+  <h2>10. 비교: 대안 기술</h2>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>Kafka</th><th>RabbitMQ</th><th>Apache Pulsar</th><th>Redis Streams</th><th>AWS Kinesis</th></tr>
+    <tr><td>모델</td><td>분산 로그 (pull)</td><td>메시지 큐 브로커 (push)</td><td>로그 + 큐, 저장/서빙 분리</td><td>인메모리 로그 자료구조</td><td>관리형 스트림 (shard)</td></tr>
+    <tr><td>소비 후 메시지</td><td>보존 (재처리 가능)</td><td>ack 후 삭제 (Streams 큐 제외)</td><td>보존 (정책별)</td><td>보존 (MAXLEN 등으로 자름)</td><td>보존 (기본 24h)</td></tr>
+    <tr><td>라우팅</td><td>단순 (토픽/파티션)</td><td>풍부 (exchange: direct/topic/fanout/headers)</td><td>토픽 + 구독 모드</td><td>단순</td><td>단순</td></tr>
+    <tr><td>처리량</td><td>매우 높음</td><td>중~높음</td><td>매우 높음</td><td>높음 (메모리 한계)</td><td>shard 수에 비례</td></tr>
+    <tr><td>강점</td><td>대용량 이벤트 스트림, 재처리, 생태계(Connect, Streams)</td><td>작업 큐, 복잡한 라우팅, 메시지별 ack/재시도</td><td>멀티테넌시, 지오 복제, tiered storage</td><td>이미 Redis가 있을 때 가볍게</td><td>운영 부담 없음 (AWS)</td></tr>
+    <tr><td>약점</td><td>운영 난이도, 메시지별 라우팅/지연 큐 약함</td><td>재처리·대용량 보존에 부적합</td><td>구성 요소 많음 (BookKeeper)</td><td>내구성·확장성 제한</td><td>벤더 종속</td></tr>
+  </table></div>
+  <div class="note">선택 가이드: <b>"이 이벤트를 여러 시스템이 각자 읽고, 나중에 다시 읽을 수도 있다"</b> → Kafka. <b>"이 작업을 누군가 한 번 처리하면 끝"</b>, 복잡한 라우팅·우선순위 → RabbitMQ. 관련 페이지: <a href="../rabbitmq/index.html">RabbitMQ</a>, <a href="../../database/redis/index.html">Redis</a></div>
+</section>
+
+<section id="summary">
+  <h2>11. 요약 · 체크리스트</h2>
+  <div class="grid">
+    <div class="card"><b>📌 5줄 요약</b><ol class="muted" style="padding-left:18px;margin:6px 0">
+      <li>Kafka는 파티션된·복제된·보존되는 append-only 로그다.</li>
+      <li>같은 key → 같은 파티션 → 그 key의 순서 보장.</li>
+      <li>컨슈머 그룹: 파티션을 나눠 맡음. 병렬도 상한 = 파티션 수.</li>
+      <li>내구성: RF=3 + min.insync=2 + acks=all.</li>
+      <li>기본은 at-least-once → 소비 로직을 멱등하게.</li>
+    </ol></div>
+    <div class="card check" id="checklist"><b>✅ 도입 전 체크리스트</b> <span class="muted" id="chkCnt"></span>
+      <div class="bar"><i id="chkBar"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>12. 퀴즈</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+<footer>
+  작성일: 2026-12-12 · 버전 기준: Apache Kafka 4.x (4.0부터 KRaft 전용)<br>
+  참고: <a href="https://kafka.apache.org/documentation/">Apache Kafka Documentation</a> ·
+  <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">Kafka 4.0 Release Announcement</a> ·
+  <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">Kafka 4.2 Release Announcement</a> ·
+  <a href="https://cwiki.apache.org/confluence/display/KAFKA/KIP-848%3A+The+Next+Generation+of+the+Consumer+Rebalance+Protocol">KIP-848</a> ·
+  <a href="https://cwiki.apache.org/confluence/spaces/KAFKA/pages/255070434/KIP-932+Queues+for+Kafka">KIP-932 Queues for Kafka</a> ·
+  <a href="https://cwiki.apache.org/confluence/display/KAFKA/KIP-480%3A+Sticky+Partitioner">KIP-480 Sticky Partitioner</a> ·
+  <a href="https://hub.docker.com/r/apache/kafka">apache/kafka Docker image</a>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- nav highlight ---------- */
+const secs=$$('main section');
+addEventListener('scroll',()=>{let cur='';secs.forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+/* ---------- architecture ---------- */
+const ARCH={
+ producer:['Producer','레코드를 토픽에 씁니다. key가 있으면 <code>murmur2(key) % 파티션수</code>로 파티션을 정하고, 해당 파티션의 <b>leader 브로커</b>에게 직접 보냅니다. 레코드는 파티션별 배치(batch)로 모아 압축(compression.type)해 전송하므로 처리량이 높습니다. <code>acks</code>로 어느 수준까지 기록되면 성공으로 볼지 정합니다.'],
+ broker:['Broker','파티션 복제본을 디스크에 세그먼트 파일로 저장하고 produce/fetch 요청을 처리하는 서버. 순차 쓰기 + OS 페이지 캐시 + zero-copy(sendfile) 덕분에 디스크 기반이어도 빠릅니다. 클라이언트는 <code>bootstrap.servers</code>로 아무 브로커에나 접속해 전체 메타데이터를 받습니다.'],
+ leader:['Partition Leader ★','각 파티션의 읽기/쓰기는 기본적으로 leader 복제본이 담당합니다. 리더는 여러 브로커에 고르게 분산되어 부하를 나눕니다. 리더 브로커가 죽으면 컨트롤러가 ISR 중 하나를 새 리더로 선출합니다.'],
+ follower:['Partition Follower','리더에게서 데이터를 fetch해 복제만 합니다. 일정 시간(<code>replica.lag.time.max.ms</code>, 기본 30초) 안에 따라잡으면 <b>ISR(In-Sync Replicas)</b>에 포함됩니다. (KIP-392로 가까운 follower에서 읽는 rack-aware fetch도 가능)'],
+ topic:['Topic','논리적인 레코드 스트림의 이름. 실체는 파티션들의 묶음입니다. 파티션 수와 복제 계수(replication factor)는 토픽 생성 시 정하며, 파티션은 늘릴 수만 있고 줄일 수 없습니다.'],
+ group:['Consumer Group','같은 <code>group.id</code>의 컨슈머들이 파티션을 나눠 맡습니다(각 파티션은 그룹 내 한 컨슈머에게만). 컨슈머가 들어오거나 나가면 <b>리밸런스(rebalance)</b>로 재할당합니다. 커밋된 오프셋은 내부 토픽 <code>__consumer_offsets</code>에 저장됩니다. Kafka 4.0에서 GA된 KIP-848 프로토콜은 할당을 브로커가 점진적으로 처리해 "전체 멈춤(stop-the-world)" 리밸런스를 줄입니다.'],
+ group2:['다른 Consumer Group','그룹이 다르면 같은 토픽을 <b>처음부터 끝까지 독립적으로</b> 읽습니다. 주문 처리 서비스와 분석 시스템이 서로 영향 없이 같은 이벤트를 소비 — 이것이 Kafka식 pub/sub입니다.'],
+ controller:['KRaft Controller Quorum','토픽·파티션·리더·ISR 같은 클러스터 메타데이터를 Raft 합의로 관리하는 컨트롤러 노드들(보통 3 또는 5대). 메타데이터는 내부 토픽 <code>__cluster_metadata</code> 로그로 저장되어 브로커들에 전파됩니다. 예전에는 ZooKeeper가 이 역할을 했지만 <b>Kafka 4.0부터 ZooKeeper 모드는 제거</b>되었습니다.']
+};
+$$('.node').forEach(n=>n.addEventListener('click',()=>{
+  $$('.node').forEach(x=>x.classList.remove('on'));
+  $$('.node[data-k="'+n.dataset.k+'"]').forEach(x=>x.classList.add('on'));
+  const a=ARCH[n.dataset.k];$('#archInfo').innerHTML='<b>'+a[0]+'</b><p style="margin:6px 0 0">'+a[1]+'</p>'}));
+
+/* ---------- murmur2 (Kafka Utils.murmur2 port) ---------- */
+function murmur2(bytes){
+  const len=bytes.length,m=0x5bd1e995,r=24;let h=(0x9747b28c^len)|0;
+  const l4=len>>2;
+  for(let i=0;i<l4;i++){const i4=i*4;
+    let k=(bytes[i4]&0xff)|((bytes[i4+1]&0xff)<<8)|((bytes[i4+2]&0xff)<<16)|((bytes[i4+3]&0xff)<<24);
+    k=Math.imul(k,m);k^=k>>>r;k=Math.imul(k,m);h=Math.imul(h,m);h^=k}
+  const b=len&~3;
+  switch(len%4){case 3:h^=(bytes[b+2]&0xff)<<16;case 2:h^=(bytes[b+1]&0xff)<<8;case 1:h^=bytes[b]&0xff;h=Math.imul(h,m)}
+  h^=h>>>13;h=Math.imul(h,m);h^=h>>>15;return h|0}
+const enc=new TextEncoder();
+
+/* ---------- partition sim ---------- */
+const COLORS=['#4f46e5','#0891b2','#db2777','#ca8a04','#16a34a','#ea580c','#7c3aed','#0d9488'];
+const keyColor={};let colorIdx=0;
+function colorOf(k){if(k===null)return '#6b7280';if(!(k in keyColor))keyColor[k]=COLORS[colorIdx++%COLORS.length];return keyColor[k]}
+let P,parts,commitA,commitB,sticky={p:0,n:0},nConsumers=2;
+const STICKY_BATCH=4;
+function pLog(s){const l=$('#pLog');l.innerHTML+=esc(s)+'<br>';l.scrollTop=l.scrollHeight}
+function pReset(){P=+$('#pCount').value;parts=Array.from({length:P},()=>[]);commitA=Array(P).fill(0);commitB=Array(P).fill(0);
+  sticky={p:Math.floor(Math.random()*P),n:0};$('#pLog').innerHTML='';pLog('토픽 orders 생성: partitions='+P);pRender()}
+function assign(){const a=Array.from({length:nConsumers},()=>[]);for(let p=0;p<P;p++)a[p%nConsumers].push(p);return a}
+function pRender(){
+  const asg=assign(),ownerOf=[];asg.forEach((ps,c)=>ps.forEach(p=>ownerOf[p]=c));
+  $('#pLogs').innerHTML=parts.map((log,p)=>'<div class="plog"><div class="lb">P'+p+'<span class="ptag">→ C'+(ownerOf[p]+1)+' · LEO '+log.length+'</span></div><div class="cells">'+
+    (log.length?log.map((r,o)=>'<div class="cell'+(o<commitA[p]?' read':'')+'" style="background:'+colorOf(r.k)+'" title="offset '+o+'">'+esc(r.k===null?'null':r.k)+'<small>#'+o+'</small></div>').join(''):'<span class="muted" style="padding:6px">비어 있음</span>')+'</div></div>').join('');
+  $('#grpA').innerHTML=asg.map((ps,c)=>{const lag=ps.reduce((s,p)=>s+parts[p].length-commitA[p],0);
+    return '<div class="cons'+(ps.length?'':' idle')+'"><b>C'+(c+1)+'</b>'+(ps.length?'파티션: '+ps.map(p=>'P'+p).join(', ')+'<br>lag <span class="lag '+(lag?'nz':'z')+'">'+lag+'</span>':'할당 없음 (idle)')+'</div>'}).join('');
+  const lagB=parts.reduce((s,l,p)=>s+l.length-commitB[p],0);
+  $('#grpB').innerHTML='<div class="cons"><b>A1</b>파티션: '+parts.map((_,p)=>'P'+p).join(', ')+'<br>offsets: '+commitB.join(' / ')+' · lag <span class="lag '+(lagB?'nz':'z')+'">'+lagB+'</span></div>';
+}
+function send(k,v){
+  let p,info;
+  if(k===null){ // sticky partitioner: fill a batch on one partition, then switch
+    if(sticky.n>=STICKY_BATCH){let np=sticky.p;if(P>1)while(np===sticky.p)np=Math.floor(Math.random()*P);sticky={p:np,n:0}}
+    p=sticky.p;sticky.n++;info='key=null → sticky 파티셔너: 현재 배치 파티션 P'+p+' ('+sticky.n+'/'+STICKY_BATCH+')';
+  }else{const h=murmur2(enc.encode(k)),pos=h&0x7fffffff;p=pos%P;
+    info='murmur2("'+k+'") = '+h+' → & 0x7fffffff = '+pos+' → % '+P+' = P'+p}
+  parts[p].push({k,v});$('#pHash').textContent=info;pLog('send key='+(k===null?'null':k)+' value='+v+' → P'+p+' offset '+(parts[p].length-1));
+}
+$('#pSend').onclick=()=>{const k=$('#pKey').value.trim();send(k===''?null:k,$('#pVal').value||'v');pRender()};
+$('#pBurst').onclick=()=>{const ks=['user-1','user-2','user-3','user-4',null];for(let i=0;i<10;i++)send(ks[Math.floor(Math.random()*ks.length)],'e'+i);pRender()};
+$('#pReset').onclick=pReset;$('#pCount').onchange=pReset;
+$('#cCount').oninput=e=>{nConsumers=+e.target.value;$('#cCountV').textContent=nConsumers;pLog('리밸런스: order-service 컨슈머 '+nConsumers+'개');pRender()};
+function poll(commit,name,owners){let n=0;
+  for(let p=0;p<P;p++){const take=Math.min(3,parts[p].length-commit[p]);if(take>0){
+    pLog(name+(owners?' C'+(owners[p]+1):'')+' ← P'+p+' offset '+commit[p]+'~'+(commit[p]+take-1)+' 처리, commit '+(commit[p]+take));commit[p]+=take;n+=take}}
+  if(!n)pLog(name+': 새 레코드 없음');pRender()}
+$('#pollA').onclick=()=>{const o=[];assign().forEach((ps,c)=>ps.forEach(p=>o[p]=c));poll(commitA,'order-service',o)};
+$('#pollB').onclick=()=>poll(commitB,'analytics');
+$('#rewindB').onclick=()=>{commitB.fill(0);pLog('analytics 오프셋 → 0 (데이터는 그대로 남아 있어 재처리 가능)');pRender()};
+pReset();
+
+/* ---------- replication sim ---------- */
+let R;
+function rReset(){if(R&&R.timers)R.timers.forEach(clearTimeout);R={b:[0,1,2].map(i=>({id:i+1,alive:true,log:[]})),leader:0,isr:new Set([0,1,2]),seq:0,acked:new Set(),err:0,pending:[]};
+  R.timers=[];$('#rLog').innerHTML='';rl('파티션 P0 생성: leader=Broker1, ISR=[1,2,3]');rRender()}
+function rl(s,c){const l=$('#rLog');l.innerHTML+='<span style="color:'+(c||'inherit')+'">'+esc(s)+'</span><br>';l.scrollTop=l.scrollHeight}
+function hw(){if(R.leader<0)return 0;return Math.min(...[...R.isr].map(i=>R.b[i].log.length))}
+function rRender(){
+  const H=hw(),L=R.leader>=0?R.b[R.leader].log:[];
+  $('#rBrokers').innerHTML=R.b.map((b,i)=>'<div class="broker'+(i===R.leader?' leader':'')+(b.alive?'':' dead')+'"><h4>Broker '+b.id+
+    ' <span>'+(i===R.leader?'<span class="badge l">LEADER</span> ':'')+(b.alive?(R.isr.has(i)?'<span class="badge isr">ISR</span>':'<span class="badge out">out of sync</span>'):'<span class="badge out">DOWN</span>')+'</span></h4>'+
+    '<div class="rlog">'+(b.log.length?b.log.map((m,o)=>'<span class="m'+(o>=H?' uncommitted':'')+'">m'+m+'</span>').join(''):'<span class="muted">빈 로그</span>')+'</div>'+
+    '<button class="btn '+(b.alive?'danger':'')+'" data-b="'+i+'">'+(b.alive?'💥 장애 발생':'🔄 복구')+'</button></div>').join('');
+  $$('#rBrokers button').forEach(x=>x.onclick=()=>toggleBroker(+x.dataset.b));
+  $('#sAcked').textContent=R.acked.size;$('#sErr').textContent=R.err;$('#sHW').textContent=H;
+  $('#sLost').textContent=[...R.acked].filter(m=>!L.includes(m)).length;
+}
+function replicate(){ if(R.leader<0)return;const L=R.b[R.leader].log;
+  R.b.forEach((b,i)=>{if(i!==R.leader&&b.alive){b.log=L.slice();if(!R.isr.has(i)){R.isr.add(i);rl('Broker '+b.id+' 따라잡음 → ISR 복귀','#16a34a')}}});
+  const remain=[];R.pending.forEach(m=>{if(L.includes(m)&&[...R.isr].every(i=>R.b[i].log.includes(m))){R.acked.add(m);rl('m'+m+' ISR 전체 복제 완료 → producer에 ack (acks=all)','#16a34a')}else if(L.includes(m))remain.push(m)});
+  R.pending=remain;rRender()}
+function scheduleRepl(){R.timers.push(setTimeout(replicate,1500))}
+$('#rSend').onclick=()=>{
+  const acks=$('#rAcks').value,min=+$('#rMin').value;
+  if(R.leader<0){R.err++;rl('✗ 리더 없음 (LEADER_NOT_AVAILABLE) — 발행 실패','#dc2626');rRender();return}
+  if(acks==='all'&&R.isr.size<min){R.err++;rl('✗ ISR '+R.isr.size+'개 < min.insync.replicas '+min+' → NotEnoughReplicasException','#dc2626');rRender();return}
+  const m=++R.seq;R.b[R.leader].log.push(m);
+  if(acks==='0')rl('m'+m+' 전송 (acks=0: 응답 확인 안 함)');
+  else if(acks==='1'){R.acked.add(m);rl('m'+m+' 리더 기록 → 즉시 ack (acks=1). 아직 복제 전!','#d97706')}
+  else{R.pending.push(m);rl('m'+m+' 리더 기록, ISR 복제 대기 중… (acks=all)')}
+  rRender();scheduleRepl()};
+function toggleBroker(i){const b=R.b[i];
+  if(b.alive){b.alive=false;R.isr.delete(i);rl('💥 Broker '+b.id+' 장애','#dc2626');
+    if(i===R.leader){const cand=[...R.isr].filter(x=>R.b[x].alive);
+      if(cand.length){R.leader=cand[0];const L=R.b[R.leader].log;rl('컨트롤러: ISR 중 Broker '+R.b[R.leader].id+'를 새 리더로 선출','#4f46e5');
+        const lost=b.log.filter(m=>!L.includes(m));if(lost.length)rl('⚠ 복제되지 않은 '+lost.map(x=>'m'+x).join(',')+' 는 새 리더에 없음 → 유실','#dc2626');
+        R.pending=R.pending.filter(m=>L.includes(m));}
+      else{R.leader=-1;rl('ISR에 살아있는 복제본 없음 → 파티션 오프라인 (unclean election 비활성)','#dc2626')}}
+  }else{b.alive=true;
+    if(R.leader<0){R.leader=i;R.isr=new Set([i]);rl('🔄 Broker '+b.id+' 복구 → 마지막 ISR 멤버였으므로 리더로 복귀','#4f46e5')}
+    else{b.log=b.log.filter(m=>R.b[R.leader].log.includes(m));rl('🔄 Broker '+b.id+' 복구: 새 리더 기준으로 로그 truncate 후 따라잡기 시작');scheduleRepl()}}
+  rRender()}
+$('#rReset').onclick=rReset;rReset();
+
+/* ---------- delivery semantics ---------- */
+const SEM={
+ amo:{steps:['poll: 메시지 1~5 가져옴','오프셋 5까지 <b>먼저 커밋</b>','메시지 1 처리 ✔','메시지 2 처리 ✔','💥 메시지 3 처리 중 크래시','재시작: 커밋된 오프셋 5부터 읽음 → 6부터 대기'],crash:4,res:'결과: 1, 2만 처리됨. <span style="color:var(--bad)">3, 4, 5 유실</span> (중복은 없음)'},
+ alo:{steps:['poll: 메시지 1~5 가져옴','메시지 1 처리 ✔','메시지 2 처리 ✔','💥 메시지 3 처리 중 크래시 (커밋 전)','재시작: 마지막 커밋 위치(1)부터 다시 읽음','메시지 1, 2 <b>다시</b> 처리, 3, 4, 5 처리 ✔','오프셋 5까지 커밋'],crash:3,res:'결과: 유실 없음. <span style="color:var(--warn)">1, 2는 두 번 처리(중복)</span> → 소비 로직을 멱등하게!'},
+ eos:{steps:['producer.beginTransaction()','poll: 메시지 1~5 → 처리 결과를 출력 토픽에 send (트랜잭션 안)','결과 1, 2 send','💥 3 처리 중 크래시 → 트랜잭션 미완료','코디네이터가 트랜잭션 abort, 결과 1, 2는 abort 마커로 무효화','read_committed 소비자에게 결과 1, 2는 보이지 않음','재시작: 1~5 다시 처리 → 결과 send + sendOffsetsToTransaction + commitTransaction'],crash:3,res:'결과: 출력 토픽에 1~5가 <span style="color:var(--ok)">정확히 한 번씩</span> 반영 (Kafka→Kafka 범위)'}
+};
+let semCur='amo',semTimer=null;
+function semShow(){const s=SEM[semCur];$('#semSteps').innerHTML=s.steps.map(t=>'<li>'+t+'</li>').join('');$('#semResult').innerHTML=''}
+$$('#semSeg button').forEach(b=>b.onclick=()=>{$$('#semSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');semCur=b.dataset.s;clearInterval(semTimer);semShow()});
+$('#semPlay').onclick=()=>{clearInterval(semTimer);semShow();const s=SEM[semCur],li=$$('#semSteps li');let i=0;
+  semTimer=setInterval(()=>{if(i>=li.length){clearInterval(semTimer);$('#semResult').innerHTML=s.res;return}
+    li[i].classList.add('on');if(i===s.crash)li[i].classList.add('crash');i++},700)};
+semShow();
+
+/* ---------- code tabs + copy ---------- */
+$$('[data-tabs]').forEach(box=>{const pres=[...box.querySelectorAll('pre')],tabs=document.createElement('div');tabs.className='tabs';
+  pres.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.dataset.name;if(i)p.style.display='none';else b.className='on';
+    b.onclick=()=>{pres.forEach(x=>x.style.display='none');p.style.display='';[...tabs.querySelectorAll('button:not(.cp)')].forEach(x=>x.className='');b.className='on'};tabs.appendChild(b)});
+  const cp=document.createElement('button');cp.className='cp';cp.textContent='📋 복사';
+  cp.onclick=()=>{const t=pres.find(p=>p.style.display!=='none').innerText;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{cp.textContent='✅ 복사됨';setTimeout(()=>cp.textContent='📋 복사',1200)})};
+  tabs.appendChild(cp);box.insertBefore(tabs,pres[0])});
+
+/* ---------- checklist ---------- */
+const CHK=['순서가 필요한 단위를 key로 정했다','파티션 수 = 목표 처리량 기준으로 여유 있게 정했다','replication.factor=3, min.insync.replicas=2','producer acks=all + idempotence','consumer: auto commit 끄고 처리 후 커밋 (또는 그 위험을 이해함)','소비 로직이 멱등하다 (중복 처리 안전)','실패 메시지용 DLT/재시도 전략이 있다','max.poll.interval.ms 대비 처리 시간을 확인했다','스키마(Avro/Protobuf/JSON Schema)와 호환성 규칙을 정했다','consumer lag 모니터링/알람을 설정했다','retention / cleanup.policy를 용도에 맞게 정했다'];
+const saved=JSON.parse(localStorage.getItem('kafka-chk')||'[]');
+$('#checklist').insertAdjacentHTML('beforeend',CHK.map((t,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(saved[i]?' checked':'')+'>'+t+'</label>').join(''));
+function chk(){const s=$$('#checklist input').map(x=>x.checked);localStorage.setItem('kafka-chk',JSON.stringify(s));const n=s.filter(Boolean).length;
+  $('#chkCnt').textContent=n+' / '+CHK.length;$('#chkBar').style.width=(n/CHK.length*100)+'%'}
+$$('#checklist input').forEach(x=>x.onchange=chk);chk();
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:'Kafka에서 순서가 보장되는 범위는?',o:['클러스터 전체','토픽 전체','파티션 안','컨슈머 그룹 안'],a:2,e:'순서는 파티션 안에서만 보장됩니다. 순서가 필요한 단위를 key로 지정해 같은 파티션에 넣으세요.'},
+ {q:'파티션 4개인 토픽을 한 그룹의 컨슈머 6개가 구독하면?',o:['6개가 고르게 나눠 처리','4개만 일하고 2개는 idle','에러 발생','파티션이 자동으로 6개로 늘어남'],a:1,e:'그룹 안에서 한 파티션은 한 컨슈머만 맡습니다. 병렬도 상한은 파티션 수입니다.'},
+ {q:'acks=1에서 메시지 유실이 일어날 수 있는 상황은?',o:['follower가 느릴 때','리더가 ack 후 복제 전에 죽을 때','컨슈머가 느릴 때','retention이 짧을 때'],a:1,e:'acks=1은 리더 기록만 확인합니다. 복제 전에 리더가 죽고 다른 복제본이 리더가 되면 그 메시지는 사라집니다. 시뮬레이터에서 직접 재현해 보세요.'},
+ {q:'"처리 후 커밋" 방식의 전달 보장은?',o:['At-most-once','At-least-once','Exactly-once','보장 없음'],a:1,e:'처리 후 커밋 전에 죽으면 다시 읽어 처리하므로 유실은 없지만 중복이 생길 수 있습니다.'},
+ {q:'Kafka 4.0부터 클러스터 메타데이터를 관리하는 방식은?',o:['ZooKeeper','KRaft (Raft 기반 컨트롤러)','etcd','브로커별 로컬 파일'],a:1,e:'Kafka 4.0에서 ZooKeeper 모드가 제거되고 KRaft만 지원합니다.'},
+ {q:'분석팀이 지난 3일치 주문 이벤트를 다시 처리하고 싶다. 가장 알맞은 방법은?',o:['프로듀서가 다시 발행','새 그룹을 만들거나 그룹 오프셋을 해당 시각으로 리셋','토픽을 삭제 후 재생성','불가능'],a:1,e:'보존 기간 안이라면 데이터가 남아 있습니다. kafka-consumer-groups.sh --reset-offsets --to-datetime 등으로 재처리합니다.'}
+];
+$('#quizBox').innerHTML=QUIZ.map((q,i)=>'<div class="card q" data-i="'+i+'"><b>Q'+(i+1)+'. '+q.q+'</b>'+q.o.map((o,j)=>'<button class="btn opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<div class="ex">'+q.e+'</div></div>').join('');
+$$('.q .opt').forEach(b=>b.onclick=()=>{
+  const card=b.closest('.q'),q=QUIZ[+card.dataset.i],j=+b.dataset.j;
+  [...card.querySelectorAll('.opt')].forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right')});
+  if(j!==q.a)b.classList.add('wrong');card.querySelector('.ex').style.display='block'});
+</script>
+</body>
+</html>
