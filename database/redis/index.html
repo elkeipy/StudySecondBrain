@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis 개념과 사용법 · Study Second Brain</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bd:#e3e5e8;--ac:#dc382d;--ac2:#3b6fe0;--ok:#16a34a;--bad:#dc2626;--code:#14171c;--codefg:#e6e6e6;--hl:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1d2026;--bd:#31353d;--ac:#ff6b5e;--ac2:#7aa2ff;--ok:#4ade80;--bad:#f87171;--code:#0c0e11;--hl:#2b1b1a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--ac2)}
+header.top{padding:28px 20px 12px;max-width:1040px;margin:0 auto}
+header.top .back{font-size:14px;text-decoration:none}
+h1{margin:6px 0 4px;font-size:32px}
+.lead{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:1040px;margin:0 auto;padding:8px 20px;display:flex;gap:6px}
+nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--fg);font-size:14px;border:1px solid transparent}
+nav a:hover,nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1040px;margin:0 auto;padding:8px 20px 60px}
+section{margin:44px 0}
+h2{font-size:24px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
+h3{font-size:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hl);color:var(--ac);border:1px solid var(--ac);margin-right:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--hl);padding:1px 6px;border-radius:5px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:14px 16px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--code);border-radius:10px 10px 0 0;padding:6px 6px 0}
+.tabs button{border:0;background:transparent;color:#9aa0aa;padding:7px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-size:13px}
+.tabs button.on{background:#262a31;color:#fff}
+.tabs .cp{margin-left:auto;color:#ff8a80}
+.codebox{margin:10px 0}
+button.btn,select,input[type=text]{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--ac)}
+button.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.btn.danger{color:var(--bad)}
+button.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.muted{color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+/* terminal */
+.term{background:var(--code);color:var(--codefg);border-radius:10px;padding:10px 12px;height:300px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+.term .cmd{color:#ffb4ac}.term .err{color:#ff8a80}.term .res{white-space:pre-wrap}
+.cli{display:flex;gap:6px;margin-top:8px}
+.cli input{flex:1;font-family:ui-monospace,Consolas,monospace}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.presets button{font-size:12px;padding:3px 9px}
+.ks{height:300px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card)}
+.key{border:1px solid var(--bd);border-radius:8px;padding:6px 10px;margin:5px 0;font-size:13px;animation:pop .5s}
+@keyframes pop{0%{background:var(--hl);border-color:var(--ac)}100%{background:transparent}}
+.key b{font-family:ui-monospace,Consolas,monospace}
+.ty{font-size:11px;padding:0 7px;border-radius:99px;background:var(--ac);color:#fff;margin-left:6px}
+.val{font-family:ui-monospace,Consolas,monospace;margin-top:3px;word-break:break-all}
+.ttl{float:right;color:var(--mut);font-size:12px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;background:var(--ac);color:#fff;margin:1px}
+.chip.ok{background:var(--ok)}.chip.gray{background:#8a8f98}.chip.re{background:#8b5cf6}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{flex:1;min-width:110px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
+.stat b{display:block;font-size:24px}
+.bar{height:16px;background:var(--ac);border-radius:4px;min-width:2px}
+.nodeBox{border:2px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}
+.nodeBox.hit{border-color:var(--ok);background:rgba(22,163,74,.12)}
+.log{max-height:150px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:8px;padding:8px 12px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hl)}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.q{margin:12px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:4px 0;cursor:pointer}
+.q .opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.q .opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.q .ex{display:none;margin-top:6px;font-size:14px;color:var(--mut)}
+footer{max-width:1040px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../index.html">← 목차</a>
+  <h1>🟥 Redis</h1>
+  <p class="lead">메모리에 올려두고 쓰는 초고속 자료구조 서버. 캐시부터 세션, 랭킹, 락, 메시징까지 — 개념 → 자료구조 → 영속성 → 캐시 전략 → 클러스터 → 실전 코드.</p>
+</header>
+<nav><div class="in" id="nav">
+  <a href="#concept">개념</a><a href="#types">자료구조</a><a href="#play">실습 터미널</a><a href="#persist">영속성</a><a href="#evict">TTL/Eviction</a><a href="#cache">캐시 전략</a><a href="#cluster">복제/클러스터</a><a href="#code">사용법</a><a href="#pitfall">함정</a><a href="#compare">비교</a><a href="#quiz">퀴즈</a>
+</div></nav>
+<main>
+
+<section id="concept">
+  <h2>1. 개념: Redis란?</h2>
+  <p><b>Redis</b>(REmote DIctionary Server)는 <b>인메모리 키-값 저장소</b>이면서, 단순 문자열뿐 아니라 List·Hash·Set·Sorted Set·Stream 같은 <b>자료구조를 서버가 직접 지원</b>하는 데이터 구조 서버(data structure server)입니다. 데이터를 RAM에 두기 때문에 보통 <b>마이크로초~서브밀리초</b> 응답을 냅니다.</p>
+  <div class="grid">
+    <div class="card"><b>⚡ 빠름</b><br>데이터가 메모리에 있고, 명령 실행이 <b>단일 스레드</b>(락 경쟁 없음)라 단순하고 빠릅니다. (6.0+ 는 네트워크 I/O만 멀티스레드 옵션)</div>
+    <div class="card"><b>🧱 풍부한 자료구조</b><br>"문자열 저장"을 넘어 정렬 집합, 해시, 비트맵, HyperLogLog, 지리 좌표, 스트림까지.</div>
+    <div class="card"><b>⚛ 명령 단위 원자성</b><br>한 명령은 중간에 끼어들 수 없어서 <code>INCR</code> 같은 카운터가 동시성에 안전합니다.</div>
+    <div class="card"><b>💾 선택적 영속성</b><br>RDB 스냅샷, AOF 로그로 디스크에 남길 수 있습니다.</div>
+    <div class="card"><b>🌐 복제·확장</b><br>Replication, Sentinel(자동 장애조치), Cluster(샤딩)를 지원합니다.</div>
+    <div class="card"><b>🧩 다용도</b><br>캐시, 세션, 랭킹, 레이트 리미터, 분산 락, Pub/Sub, 작업 큐, 실시간 분석…</div>
+  </div>
+  <h3>어디에 쓰나?</h3>
+  <div class="tblwrap"><table>
+    <tr><th>용도</th><th>주로 쓰는 타입/명령</th><th>핵심 아이디어</th></tr>
+    <tr><td>캐시</td><td>String / Hash + <code>EXPIRE</code></td><td>DB 조회 결과를 TTL과 함께 저장</td></tr>
+    <tr><td>세션 저장소</td><td>Hash / String + TTL</td><td>서버 여러 대가 공유, 만료 자동화</td></tr>
+    <tr><td>랭킹/리더보드</td><td>Sorted Set (<code>ZADD</code>, <code>ZREVRANGE</code>)</td><td>점수로 자동 정렬, O(log N)</td></tr>
+    <tr><td>레이트 리미팅</td><td><code>INCR</code> + <code>EXPIRE</code></td><td>원자적 카운터 + 윈도우 만료</td></tr>
+    <tr><td>분산 락</td><td><code>SET key token NX PX</code></td><td>없을 때만 생성 + 자동 만료</td></tr>
+    <tr><td>실시간 메시징</td><td>Pub/Sub, Stream</td><td>Stream은 영속·컨슈머 그룹 지원</td></tr>
+    <tr><td>유니크 방문자 수</td><td>Set / HyperLogLog</td><td>중복 제거, HLL은 ~12KB로 근사 카운트</td></tr>
+  </table></div>
+  <div class="card" style="margin-top:12px"><b>📌 라이선스/생태계 참고</b><br>Redis는 7.4부터 소스-가용 라이선스(RSALv2/SSPLv1)로 바뀌었고, 8.0부터 AGPLv3 선택지가 추가되었습니다. 이 변화 이후 Linux Foundation 주도로 <b>Valkey</b>라는 포크가 나왔고, 명령어·프로토콜은 대부분 호환됩니다. 클라우드(ElastiCache 등) 사용 시 어떤 엔진인지 확인하세요.</div>
+</section>
+
+<section id="types">
+  <h2>2. 핵심 자료구조 8가지</h2>
+  <p class="muted">카드를 클릭하면 대표 명령과 쓰임새가 펼쳐집니다.</p>
+  <div id="typeCards"></div>
+</section>
+
+<section id="play">
+  <h2>3. 실습 터미널 (미니 Redis 에뮬레이터)</h2>
+  <p>브라우저 안에서 동작하는 <b>가짜 Redis</b>입니다(서버 연결 없음). 아래 프리셋을 눌러 명령을 입력해 보고, 오른쪽에서 키 공간이 바뀌는 걸 보세요. 지원: <code>SET GET DEL EXISTS INCR DECR EXPIRE TTL TYPE KEYS LPUSH RPUSH LPOP RPOP LRANGE LLEN HSET HGET HGETALL HDEL SADD SREM SMEMBERS SISMEMBER SCARD ZADD ZRANGE ZREVRANGE ZSCORE ZRANK ZINCRBY FLUSHALL</code></p>
+  <div class="two">
+    <div>
+      <div class="term" id="term"></div>
+      <div class="cli"><input type="text" id="cmd" placeholder="예) SET name redis EX 30" autocomplete="off"><button class="btn pri" id="run">실행</button></div>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div>
+      <div class="muted" style="margin-bottom:4px">Keyspace (<span id="ksn">0</span> keys)</div>
+      <div class="ks" id="ks"></div>
+    </div>
+  </div>
+</section>
+
+<section id="persist">
+  <h2>4. 영속성 시뮬레이터: RDB vs AOF, 죽으면 얼마나 잃을까?</h2>
+  <p>메모리 데이터는 프로세스가 죽으면 사라집니다. 디스크 보존 방식에 따라 <b>장애 시 유실 구간</b>이 달라집니다. 쓰기가 계속 들어오는 중에 <b>💥 크래시</b>를 눌러 보세요. (시뮬레이션 시간: 쓰기 3건 = 1초)</p>
+  <div class="card">
+    <div class="row">
+      <label><b>방식:</b>
+        <select id="pMode">
+          <option value="rdb">RDB 스냅샷만</option>
+          <option value="aof_no">AOF · appendfsync no (OS에 맡김)</option>
+          <option value="aof_sec" selected>AOF · appendfsync everysec (기본)</option>
+          <option value="aof_always">AOF · appendfsync always</option>
+        </select></label>
+      <label id="rdbWrap"><b>스냅샷 주기:</b> <input type="range" id="rdbN" min="5" max="60" value="10" step="5"> <span id="rdbNv">10</span>초</label>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="pStart">▶ 쓰기 시작</button>
+      <button class="btn danger" id="pCrash">💥 크래시</button>
+      <button class="btn" id="pReset">↺ 리셋</button>
+    </div>
+    <div class="stat"><div>총 쓰기<b id="pTot">0</b></div><div>디스크에 안전<b id="pSafe" style="color:var(--ok)">0</b></div><div>메모리에만 존재<b id="pVol" style="color:var(--ac)">0</b></div><div>크래시 시 유실<b id="pLost" style="color:var(--bad)">–</b></div></div>
+    <div id="pChips" style="min-height:48px"></div>
+    <div class="muted" id="pNote"></div>
+  </div>
+  <div class="tblwrap" style="margin-top:12px"><table>
+    <tr><th></th><th>RDB</th><th>AOF</th></tr>
+    <tr><th>방식</th><td>특정 시점의 <b>스냅샷</b>(바이너리)을 fork 후 저장</td><td>모든 <b>쓰기 명령을 로그</b>로 append, 재시작 시 재생</td></tr>
+    <tr><th>유실 가능</th><td>마지막 스냅샷 이후 전부 (분 단위)</td><td>always: 거의 없음 · everysec: 최대 ~1초 · no: OS 의존</td></tr>
+    <tr><th>복구 속도</th><td>빠름 (파일 로드)</td><td>상대적으로 느림 (재생) – 주기적으로 rewrite로 압축</td></tr>
+    <tr><th>파일 크기/성능</th><td>작음, 쓰기 경로 영향 적음 (fork 비용은 있음)</td><td>큼, fsync 정책에 따라 지연</td></tr>
+    <tr><th>권장</th><td colspan="2">데이터 손실이 중요하면 <b>AOF(everysec) + RDB 병행</b>. 순수 캐시라면 영속성을 꺼도 됩니다. (RDB 기본 저장 규칙은 버전/설정에 따라 다르니 <code>CONFIG GET save</code>로 확인)</td></tr>
+  </table></div>
+</section>
+
+<section id="evict">
+  <h2>5. TTL과 Eviction: 메모리가 가득 차면?</h2>
+  <h3>TTL(만료)</h3>
+  <p><code>EXPIRE key 60</code>, <code>SET key v EX 60</code>. 만료된 키는 <b>접근할 때(lazy)</b> 지워지고, 추가로 Redis가 <b>주기적으로 샘플링해서(active)</b> 지웁니다. 즉 만료 시각이 지났어도 잠깐 메모리에 남아 있을 수 있습니다. <code>TTL</code>이 -1이면 만료 없음, -2면 키 없음.</p>
+  <h3>maxmemory-policy 시뮬레이터</h3>
+  <p><code>maxmemory</code>에 도달하면 설정된 정책에 따라 키를 쫓아냅니다. 용량이 <b>5개</b>인 캐시로 직접 체험해 보세요.</p>
+  <div class="card">
+    <div class="row">
+      <label><b>정책:</b>
+        <select id="evPol">
+          <option value="lru">allkeys-lru (가장 오래 안 쓴 키)</option>
+          <option value="lfu">allkeys-lfu (가장 적게 쓴 키)</option>
+          <option value="random">allkeys-random</option>
+          <option value="noeviction">noeviction (기본값 – 쓰기 거부)</option>
+        </select></label>
+      <button class="btn" id="evFill">A~E 채우기</button>
+      <button class="btn" id="evReset">리셋</button>
+    </div>
+    <div class="row"><b>접근(GET):</b> <span id="evGets"></span></div>
+    <div class="row"><b>새 키 SET:</b> <input type="text" id="evKey" size="6" value="F"> <button class="btn pri" id="evSet">SET</button> <span class="muted">예: A를 여러 번 GET한 뒤 F를 SET해서 누가 쫓겨나는지 보세요.</span></div>
+    <div id="evBox" class="row" style="min-height:70px"></div>
+    <div class="log" id="evLog">로그</div>
+  </div>
+  <div class="tblwrap" style="margin-top:12px"><table>
+    <tr><th>정책</th><th>설명</th></tr>
+    <tr><td><code>noeviction</code></td><td>기본값. 메모리가 차면 쓰기 명령이 OOM 에러. <b>캐시 용도라면 보통 부적합</b>.</td></tr>
+    <tr><td><code>allkeys-lru / lfu</code></td><td>모든 키 대상. 캐시의 일반적 선택. LRU=최근성, LFU=빈도. (Redis는 정확한 LRU가 아니라 <b>샘플링 근사</b>)</td></tr>
+    <tr><td><code>volatile-*</code></td><td>TTL이 설정된 키만 대상 (lru, lfu, ttl, random). TTL 없는 키만 있으면 쫓아낼 게 없어 OOM.</td></tr>
+    <tr><td><code>allkeys-random</code></td><td>무작위. 접근 패턴이 균등할 때.</td></tr>
+  </table></div>
+</section>
+
+<section id="cache">
+  <h2>6. 캐시 전략과 3대 장애 패턴</h2>
+  <div class="tabs" id="cTabs"></div>
+  <div class="card" id="cBody" style="border-radius:0 0 12px 12px;border-top:0"></div>
+  <h3>캐시를 쓸 때 자주 터지는 문제</h3>
+  <div class="grid">
+    <div class="card"><b>🐘 Cache Stampede (Thundering herd)</b><br>인기 키가 만료되는 순간 수천 요청이 동시에 DB로 몰림.<br><b>대응:</b> 뮤텍스(<code>SET NX</code>)로 한 명만 재생성, TTL 지터, 만료 전 선갱신(early refresh).</div>
+    <div class="card"><b>🕳 Cache Penetration</b><br>존재하지 않는 키를 반복 조회 → 매번 DB까지 감.<br><b>대응:</b> 빈 결과도 짧게 캐싱(null caching), Bloom filter.</div>
+    <div class="card"><b>🏔 Cache Avalanche</b><br>대량의 키가 <b>같은 시각</b>에 만료되거나 캐시 서버가 죽어 DB가 폭주.<br><b>대응:</b> TTL에 랜덤 지터, 다층 캐시, 복제/HA, 서킷브레이커.</div>
+  </div>
+  <div class="card" style="margin-top:12px"><b>TTL 지터란?</b> 예) 기본 600초 → <code>600 + random(0,120)</code>초. 같은 시점에 한꺼번에 만료되지 않게 분산시킵니다.<br>
+  <div class="row"><button class="btn" id="jitterBtn">100개 키 만료 시각 분포 보기</button><label><input type="checkbox" id="jitterOn" checked> 지터 적용</label></div><div id="jitterOut" class="muted"></div></div>
+</section>
+
+<section id="cluster">
+  <h2>7. 복제 · Sentinel · Cluster</h2>
+  <div class="grid">
+    <div class="card"><span class="pill">Replication</span>Primary → Replica <b>비동기 복제</b>. 읽기 분산과 백업용. 비동기이므로 장애조치 시 <b>직전 쓰기 일부가 유실</b>될 수 있음 (<code>WAIT</code>로 완화).</div>
+    <div class="card"><span class="pill">Sentinel</span>Primary를 감시하다가 죽으면 <b>투표로 Replica를 승격</b>, 클라이언트에 새 주소를 알려줌. 데이터 샤딩은 안 함 (한 대 메모리 한계).</div>
+    <div class="card"><span class="pill">Cluster</span>데이터를 <b>16384개 해시 슬롯</b>으로 나눠 여러 Primary에 분산(샤딩) + 각 Primary에 Replica. 최소 3 primary 권장.</div>
+  </div>
+  <h3>슬롯 계산기 (Cluster)</h3>
+  <p>키가 어느 노드에 저장될지 <code>CRC16(key) mod 16384</code>로 결정됩니다. 키에 <code>{해시태그}</code>가 있으면 <b>중괄호 안만</b> 해시해서, 관련 키를 같은 슬롯(=같은 노드)에 모을 수 있습니다. (<code>MGET</code>, 트랜잭션, Lua는 같은 슬롯의 키끼리만 가능)</p>
+  <div class="card">
+    <div class="row"><label><b>Primary 수:</b> <input type="range" id="clN" min="3" max="6" value="3"> <span id="clNv">3</span></label></div>
+    <div class="row"><input type="text" id="clKey" size="28" value="user:1000"> <button class="btn pri" id="clGo">슬롯 계산</button>
+      <button class="btn" data-k="user:{1000}:profile">user:{1000}:profile</button>
+      <button class="btn" data-k="user:{1000}:cart">user:{1000}:cart</button>
+      <button class="btn" data-k="foo">foo</button></div>
+    <div id="clNodes" class="grid" style="margin:10px 0"></div>
+    <div id="clOut" class="muted"></div>
+    <div class="row"><button class="btn" id="clDist">user:1 ~ user:3000 분산 보기</button></div>
+    <div id="clBars"></div>
+  </div>
+  <p class="muted">클라이언트가 틀린 노드에 요청하면 <code>-MOVED slot host:port</code> 응답을 받고 슬롯 맵을 갱신해 재시도합니다. (cluster-aware 클라이언트 필요)</p>
+</section>
+
+<section id="code">
+  <h2>8. 사용법: 설치부터 코드까지</h2>
+  <h3>① 실행 & 기본 명령</h3>
+  <div class="codebox" data-tabs='[["Docker","docker"],["redis-cli 기본","cli"],["트랜잭션/Lua","tx"]]'></div>
+  <h3>② 언어별 클라이언트</h3>
+  <div class="codebox" data-tabs='[["Python","py"],["Node (ioredis)","node"],["Spring Data Redis","spring"]]'></div>
+  <h3>③ 실전 레시피</h3>
+  <div class="codebox" data-tabs='[["레이트 리미터","rate"],["분산 락","lock"],["리더보드","rank"],["Pub/Sub · Stream","msg"]]'></div>
+  <h3>④ 운영 점검</h3>
+  <div class="codebox" data-tabs='[["운영 명령","ops"]]'></div>
+</section>
+
+<section id="pitfall">
+  <h2>9. 흔한 함정 & Best practice</h2>
+  <details open><summary>❌ 운영에서 <code>KEYS *</code> 사용</summary>전체 키를 O(N)으로 훑는 동안 <b>단일 스레드가 막혀</b> 모든 요청이 지연됩니다. <code>SCAN</code>(커서 기반)을 쓰세요. <code>FLUSHALL</code>, 큰 컬렉션 <code>DEL</code>(→ <code>UNLINK</code>), <code>SMEMBERS</code>/<code>HGETALL</code>(큰 키)도 동일.</details>
+  <details><summary>❌ Big key / Hot key</summary>수십 MB 값이나 수백만 요소 컬렉션은 직렬화·삭제 때 서버를 멈춥니다. 샤딩/분할하세요. 특정 키에 트래픽이 몰리는 hot key는 Cluster에서도 한 노드에 집중됩니다 → 로컬 캐시, 키 복제 고려. <code>redis-cli --bigkeys</code>, <code>MEMORY USAGE</code>.</details>
+  <details><summary>❌ TTL 없이 캐시 키 쌓기</summary>만료/eviction 설정 없이 쓰면 메모리가 무한히 증가하고 결국 OOM 또는 쓰기 거부. 캐시 키는 <b>항상 TTL</b>, 서버에는 <code>maxmemory</code>와 알맞은 policy 설정.</details>
+  <details><summary>❌ Redis를 유일한 원본 DB로 착각</summary>기본 구성은 비동기 복제·부분 영속이라 유실 가능성이 있습니다. 원본 데이터는 RDB(관계형 DB 등)에 두고 Redis는 <b>파생/휘발 가능 데이터</b>로 쓰는 게 안전합니다. 정말 필요하면 AOF + 복제 + 백업 전략을 명확히.</details>
+  <details><summary>❌ 분산 락을 단순하게 믿기</summary><code>SET NX PX</code> + <b>고유 토큰</b> + Lua로 "내 토큰일 때만 삭제"는 기본입니다. 그래도 작업이 TTL보다 길어지거나 프로세스 일시정지(GC)가 있으면 락이 겹칠 수 있어, 정합성이 매우 중요하면 <b>펜싱 토큰</b>이나 DB 제약을 함께 쓰세요. (Redlock의 안전성에는 논쟁이 있음)</details>
+  <details><summary>❌ 보안 미설정</summary>인터넷에 노출된 인증 없는 Redis는 매우 위험합니다. 외부 바인딩 금지/방화벽, <code>requirepass</code> 대신 <b>ACL 사용자</b>, TLS, 위험 명령(<code>CONFIG</code>, <code>FLUSHALL</code>) 제한.</details>
+  <details><summary>✅ Best practice 요약</summary>
+    <ul>
+      <li>키 네이밍: <code>서비스:엔티티:id:필드</code> (예: <code>shop:user:1000:cart</code>), 짧고 일관되게</li>
+      <li>캐시 TTL + 지터, 널 캐싱, 스탬피드 방지</li>
+      <li>왕복 줄이기: <b>pipeline</b>, <code>MGET</code>, Lua/Functions</li>
+      <li>커넥션 풀 사용, 타임아웃 명시, 재시도는 지수 백오프</li>
+      <li>모니터링: <code>used_memory</code>, <code>evicted_keys</code>, hit rate(<code>keyspace_hits/misses</code>), 지연(<code>SLOWLOG</code>, <code>LATENCY</code>), 복제 지연</li>
+      <li>fork 시 메모리 여유(copy-on-write) 확보: 영속성 쓸 때 <code>maxmemory</code>를 물리 메모리의 일부만</li>
+    </ul>
+  </details>
+</section>
+
+<section id="compare">
+  <h2>10. 비교: Redis vs 다른 선택지</h2>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>Redis</th><th>Memcached</th><th>관계형 DB (MySQL/PG)</th></tr>
+    <tr><th>데이터 모델</th><td>다양한 자료구조</td><td>단순 key-value (문자열)</td><td>테이블/SQL, 관계, 제약</td></tr>
+    <tr><th>저장 위치</th><td>메모리 (+선택적 디스크)</td><td>메모리 전용</td><td>디스크 (버퍼 캐시)</td></tr>
+    <tr><th>영속성</th><td>RDB/AOF</td><td>없음</td><td>강한 내구성(WAL, ACID)</td></tr>
+    <tr><th>스레딩</th><td>명령 실행 단일 스레드</td><td>멀티스레드</td><td>멀티 프로세스/스레드</td></tr>
+    <tr><th>확장</th><td>Replication, Cluster</td><td>클라이언트 측 샤딩</td><td>복제, 파티셔닝</td></tr>
+    <tr><th>적합</th><td>캐시+랭킹+락+큐 등 다용도</td><td>단순 대용량 객체 캐시</td><td>원본 데이터, 복잡한 질의, 트랜잭션</td></tr>
+  </table></div>
+  <p class="muted">Redis는 "DB를 대체"하기보다 <b>DB 앞단의 고속 계층</b>으로 쓰는 것이 일반적입니다. 메시징 관점 비교는 <a href="../../messaging/rabbitmq/index.html">RabbitMQ 페이지</a>를 참고하세요 (Redis Stream은 가벼운 큐/로그 용도).</p>
+</section>
+
+<section id="quiz">
+  <h2>11. 셀프 퀴즈</h2>
+  <div id="quizBox"></div>
+  <div class="card"><b>✅ 마무리 체크리스트</b>
+    <ul>
+      <li>Redis가 빠른 이유(인메모리, 단일 스레드 명령 실행)를 설명할 수 있다.</li>
+      <li>용도별로 알맞은 자료구조를 고를 수 있다 (랭킹=Sorted Set 등).</li>
+      <li>RDB와 AOF의 유실 구간 차이를 안다.</li>
+      <li>maxmemory-policy와 TTL(lazy+active 만료)을 설명할 수 있다.</li>
+      <li>스탬피드·페네트레이션·아발란치와 대응법을 안다.</li>
+      <li><code>KEYS *</code> 대신 <code>SCAN</code>, 락의 토큰 검증 등 운영 주의점을 안다.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>
+  작성일 2026-12-11 · 참고: <a href="https://redis.io/docs/latest/" target="_blank" rel="noopener">Redis 공식 문서</a> (Data types, Persistence, Eviction, Cluster spec, Commands) · 버전·라이선스·기본값은 변경될 수 있으니 운영 적용 전 공식 문서를 확인하세요.
+</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+/* nav highlight */
+const secs=$$('main section'),links=$$('#nav a');
+addEventListener('scroll',()=>{let cur=secs[0].id;secs.forEach(s=>{if(s.getBoundingClientRect().top<90)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+/* ---------- data type cards ---------- */
+const TYPES=[
+ ['String','🔤','가장 기본. 텍스트·숫자·바이너리(최대 512MB). INCR 등 원자적 연산.','SET page:home:count 0\nINCR page:home:count\nSET token:abc user42 EX 3600\nSETNX / SET k v NX','캐시 값, 카운터, 토큰, 락'],
+ ['List','📜','양끝 삽입/삭제가 O(1)인 연결 리스트. 큐/스택/최근 N개.','LPUSH recent:42 "itemA"\nLTRIM recent:42 0 99\nLRANGE recent:42 0 9\nBRPOP queue 5','작업 큐, 최근 본 상품, 타임라인'],
+ ['Hash','🗂','필드-값 맵. 객체 하나를 키 하나에 저장, 필드 단위 수정.','HSET user:1 name Kim age 30\nHGET user:1 name\nHINCRBY user:1 age 1\nHGETALL user:1','사용자 프로필, 세션, 장바구니'],
+ ['Set','⭕','중복 없는 문자열 집합. 교/합/차집합 연산.','SADD tags:post1 redis cache\nSISMEMBER tags:post1 redis\nSINTER tags:post1 tags:post2\nSCARD tags:post1','태그, 좋아요한 사용자, 친구 교집합'],
+ ['Sorted Set','🏆','score로 자동 정렬되는 Set. 삽입/조회 O(log N), 범위 쿼리.','ZADD rank 1500 alice 1320 bob\nZINCRBY rank 50 bob\nZREVRANGE rank 0 9 WITHSCORES\nZRANK rank alice','리더보드, 우선순위 큐, 시간순 인덱스'],
+ ['Stream','🌊','append-only 로그 + 컨슈머 그룹. 영속적 메시지 스트림.','XADD orders * id 1 amount 100\nXGROUP CREATE orders g1 $ MKSTREAM\nXREADGROUP GROUP g1 c1 COUNT 10 STREAMS orders >\nXACK orders g1 <id>','이벤트 로그, 가벼운 메시지 큐'],
+ ['Bitmap / HyperLogLog','🧮','Bitmap: 비트 단위 플래그. HLL: ~12KB 고정 메모리로 근사 유니크 카운트(오차 약 0.81%).','SETBIT login:2026-12-11 1000 1\nBITCOUNT login:2026-12-11\nPFADD uv:today u1 u2 u3\nPFCOUNT uv:today','출석 체크, DAU, 방문자 수'],
+ ['Geo / JSON 외','📍','Geo: 위경도 저장·반경 검색. JSON/검색/시계열은 모듈(Redis Stack, 8.x에 통합) 기능.','GEOADD shops 127.03 37.49 gangnam\nGEOSEARCH shops FROMLONLAT 127 37.5 BYRADIUS 5 km','주변 가게 검색, 문서 저장/검색']
+];
+$('#typeCards').innerHTML='<div class="grid">'+TYPES.map((t,i)=>'<details><summary>'+t[1]+' '+t[0]+'</summary><p>'+t[2]+'</p><pre style="border-radius:8px"><code>'+esc(t[3])+'</code></pre><p class="muted"><b>용도:</b> '+t[4]+'</p></details>').join('')+'</div>';
+
+/* ---------- mini redis ---------- */
+let DB=new Map();
+function now(){return Date.now()}
+function alive(k){const e=DB.get(k);if(!e)return null;if(e.exp&&e.exp<=now()){DB.delete(k);return null}return e}
+function tok(s){const out=[],re=/"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;let m;while((m=re.exec(s)))out.push(m[1]!==undefined?m[1].replace(/\\(.)/g,'$1'):m[2]!==undefined?m[2]:m[3]);return out}
+function rng(s,e,n){s=+s;e=+e;if(s<0)s=Math.max(n+s,0);if(e<0)e=n+e;if(e>=n)e=n-1;return s>e||s>=n?[]:[s,e]}
+function fmtList(a){return a.length?a.map((x,i)=>(i+1)+') "'+x+'"').join('\n'):'(empty array)'}
+const WT='WRONGTYPE Operation against a key holding the wrong kind of value';
+function typed(k,t,create){const e=alive(k);if(!e){if(!create)return null;const n={t,v:t==='list'?[]:t==='hash'||t==='zset'?new Map():new Set(),exp:null};DB.set(k,n);return n}if(e.t!==t)throw new Error(WT);return e}
+function cleanup(k){const e=DB.get(k);if(e&&e.t!=='string'){const n=e.t==='list'?e.v.length:e.v.size;if(!n)DB.delete(k)}}
+function zsorted(z){return [...z.entries()].sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1))}
+const CMD={
+ SET(a){if(a.length<2)throw new Error("wrong number of arguments for 'set' command");let ex=null,nx=false;for(let i=2;i<a.length;i++){const o=a[i].toUpperCase();if(o==='EX')ex=+a[++i];else if(o==='PX')ex=+a[++i]/1000;else if(o==='NX')nx=true}if(nx&&alive(a[0]))return '(nil)';DB.set(a[0],{t:'string',v:a[1],exp:ex?now()+ex*1000:null});return 'OK'},
+ GET(a){const e=alive(a[0]);if(!e)return '(nil)';if(e.t!=='string')throw new Error(WT);return '"'+e.v+'"'},
+ DEL(a){let n=0;a.forEach(k=>{if(alive(k)){DB.delete(k);n++}});return '(integer) '+n},
+ EXISTS(a){return '(integer) '+a.filter(k=>alive(k)).length},
+ INCR(a){return CMD.INCRBY([a[0],'1'])},DECR(a){return CMD.INCRBY([a[0],'-1'])},
+ INCRBY(a){const e=alive(a[0]);let v=0;if(e){if(e.t!=='string')throw new Error(WT);v=Number(e.v);if(!Number.isInteger(v))throw new Error('value is not an integer or out of range')}v+=Number(a[1]);DB.set(a[0],{t:'string',v:String(v),exp:e?e.exp:null});return '(integer) '+v},
+ EXPIRE(a){const e=alive(a[0]);if(!e)return '(integer) 0';e.exp=now()+(+a[1])*1000;return '(integer) 1'},
+ TTL(a){const e=alive(a[0]);if(!e)return '(integer) -2';return '(integer) '+(e.exp?Math.ceil((e.exp-now())/1000):-1)},
+ TYPE(a){const e=alive(a[0]);return e?e.t:'none'},
+ KEYS(a){const ks=[...DB.keys()].filter(k=>alive(k));return fmtList(ks)},
+ LPUSH(a){const l=typed(a[0],'list',1);a.slice(1).forEach(x=>l.v.unshift(x));return '(integer) '+l.v.length},
+ RPUSH(a){const l=typed(a[0],'list',1);a.slice(1).forEach(x=>l.v.push(x));return '(integer) '+l.v.length},
+ LPOP(a){const l=typed(a[0],'list');if(!l)return '(nil)';const x=l.v.shift();cleanup(a[0]);return '"'+x+'"'},
+ RPOP(a){const l=typed(a[0],'list');if(!l)return '(nil)';const x=l.v.pop();cleanup(a[0]);return '"'+x+'"'},
+ LLEN(a){const l=typed(a[0],'list');return '(integer) '+(l?l.v.length:0)},
+ LRANGE(a){const l=typed(a[0],'list');if(!l)return '(empty array)';const r=rng(a[1],a[2],l.v.length);return fmtList(r.length?l.v.slice(r[0],r[1]+1):[])},
+ HSET(a){const h=typed(a[0],'hash',1);let n=0;for(let i=1;i+1<a.length;i+=2){if(!h.v.has(a[i]))n++;h.v.set(a[i],a[i+1])}return '(integer) '+n},
+ HGET(a){const h=typed(a[0],'hash');if(!h||!h.v.has(a[1]))return '(nil)';return '"'+h.v.get(a[1])+'"'},
+ HGETALL(a){const h=typed(a[0],'hash');if(!h)return '(empty array)';const o=[];h.v.forEach((v,k)=>{o.push(k);o.push(v)});return fmtList(o)},
+ HDEL(a){const h=typed(a[0],'hash');if(!h)return '(integer) 0';let n=0;a.slice(1).forEach(f=>{if(h.v.delete(f))n++});cleanup(a[0]);return '(integer) '+n},
+ SADD(a){const s=typed(a[0],'set',1);let n=0;a.slice(1).forEach(x=>{if(!s.v.has(x)){s.v.add(x);n++}});return '(integer) '+n},
+ SREM(a){const s=typed(a[0],'set');if(!s)return '(integer) 0';let n=0;a.slice(1).forEach(x=>{if(s.v.delete(x))n++});cleanup(a[0]);return '(integer) '+n},
+ SMEMBERS(a){const s=typed(a[0],'set');return s?fmtList([...s.v]):'(empty array)'},
+ SISMEMBER(a){const s=typed(a[0],'set');return '(integer) '+(s&&s.v.has(a[1])?1:0)},
+ SCARD(a){const s=typed(a[0],'set');return '(integer) '+(s?s.v.size:0)},
+ ZADD(a){const z=typed(a[0],'zset',1);let n=0;for(let i=1;i+1<a.length;i+=2){const sc=Number(a[i]);if(isNaN(sc))throw new Error('value is not a valid float');if(!z.v.has(a[i+1]))n++;z.v.set(a[i+1],sc)}return '(integer) '+n},
+ ZRANGE(a){return zr(a,false)},ZREVRANGE(a){return zr(a,true)},
+ ZSCORE(a){const z=typed(a[0],'zset');if(!z||!z.v.has(a[1]))return '(nil)';return '"'+z.v.get(a[1])+'"'},
+ ZRANK(a){const z=typed(a[0],'zset');if(!z)return '(nil)';const i=zsorted(z.v).findIndex(x=>x[0]===a[1]);return i<0?'(nil)':'(integer) '+i},
+ ZINCRBY(a){const z=typed(a[0],'zset',1);const v=(z.v.get(a[2])||0)+Number(a[1]);z.v.set(a[2],v);return '"'+v+'"'},
+ FLUSHALL(){DB.clear();return 'OK'}
+};
+function zr(a,rev){const z=typed(a[0],'zset');if(!z)return '(empty array)';let arr=zsorted(z.v);if(rev)arr.reverse();const r=rng(a[1],a[2],arr.length);if(!r.length)return '(empty array)';arr=arr.slice(r[0],r[1]+1);const ws=a.slice(3).some(x=>x.toUpperCase()==='WITHSCORES');const o=[];arr.forEach(x=>{o.push(x[0]);if(ws)o.push(String(x[1]))});return fmtList(o)}
+function runCmd(line){
+  const a=tok(line);if(!a.length)return null;
+  const name=a.shift().toUpperCase(),f=CMD[name];
+  if(!f)return {err:"ERR unknown command '"+name+"' (이 에뮬레이터는 일부 명령만 지원합니다)"};
+  try{return {res:f(a)}}catch(e){return {err:(e.message===WT?'':'ERR ')+e.message}}}
+const term=$('#term');
+function tprint(h){term.insertAdjacentHTML('beforeend',h);term.scrollTop=1e9}
+const hist=[];let hi=0;
+function exec(line){
+  line=line.trim();if(!line)return;hist.push(line);hi=hist.length;
+  tprint('<div class="cmd">127.0.0.1:6379&gt; '+esc(line)+'</div>');
+  const r=runCmd(line);if(!r)return;
+  tprint(r.err?'<div class="err">(error) '+esc(r.err)+'</div>':'<div class="res">'+esc(r.res)+'</div>');
+  renderKS()}
+function fmtVal(e){
+  if(e.t==='string')return '"'+esc(e.v)+'"';
+  if(e.t==='list')return '['+e.v.map(esc).join(', ')+']';
+  if(e.t==='set')return '{'+[...e.v].map(esc).join(', ')+'}';
+  if(e.t==='hash')return [...e.v].map(([k,v])=>esc(k)+': '+esc(v)).join(' · ');
+  return zsorted(e.v).map(([m,s])=>esc(m)+'('+s+')').join(' < ')}
+let lastKS='';
+function renderKS(){
+  const ks=[...DB.keys()].filter(k=>alive(k));
+  $('#ksn').textContent=ks.length;
+  const html=ks.map(k=>{const e=DB.get(k);return '<div class="key"><b>'+esc(k)+'</b><span class="ty">'+e.t+'</span>'+(e.exp?'<span class="ttl">⏱ '+Math.max(0,Math.ceil((e.exp-now())/1000))+'s</span>':'')+'<div class="val">'+fmtVal(e)+'</div></div>'}).join('')||'<div class="muted">비어 있음</div>';
+  $('#ks').innerHTML=html}
+setInterval(renderKS,1000);
+$('#run').onclick=()=>{exec($('#cmd').value);$('#cmd').value=''};
+$('#cmd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#run').click();else if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);$('#cmd').value=hist[hi]||'';e.preventDefault()}else if(e.key==='ArrowDown'&&hist.length){hi=Math.min(hist.length,hi+1);$('#cmd').value=hist[hi]||''}});
+const PRE=[
+ ['String+TTL',['SET name redis EX 30','GET name','TTL name','INCR counter','INCR counter']],
+ ['List',['RPUSH queue job1 job2 job3','LPUSH queue urgent','LRANGE queue 0 -1','LPOP queue']],
+ ['Hash',['HSET user:1 name Kim age 30 city Seoul','HGET user:1 name','HGETALL user:1']],
+ ['Set',['SADD tags redis cache redis db','SMEMBERS tags','SISMEMBER tags cache']],
+ ['Sorted Set 랭킹',['ZADD rank 1500 alice 1320 bob 1710 carol','ZINCRBY rank 300 bob','ZREVRANGE rank 0 2 WITHSCORES','ZRANK rank alice']],
+ ['WRONGTYPE 에러',['SET k v','LPUSH k x']],
+ ['초기화',['FLUSHALL']]
+];
+$('#presets').innerHTML=PRE.map((p,i)=>'<button class="btn" data-i="'+i+'">'+p[0]+'</button>').join('');
+$$('#presets button').forEach(b=>b.onclick=()=>PRE[+b.dataset.i][1].forEach(exec));
+tprint('<div class="muted" style="color:#9aa0aa">Redis 에뮬레이터 — 아래 프리셋 버튼을 눌러보세요.</div>');renderKS();
+
+/* ---------- persistence sim ---------- */
+let P={n:0,timer:null,crashed:false};
+function safeCount(n){
+  const m=$('#pMode').value,N=+$('#rdbN').value;
+  if(m==='aof_always')return n;
+  if(m==='aof_sec')return Math.floor(n/3)*3;
+  if(m==='aof_no')return Math.floor(n/90)*90;
+  return Math.floor(n/(3*N))*3*N}
+function pRender(){
+  const s=safeCount(P.n);
+  $('#pTot').textContent=P.n;$('#pSafe').textContent=s;$('#pVol').textContent=P.n-s;
+  let h='';for(let i=Math.max(0,P.n-60);i<P.n;i++)h+='<span class="chip '+(P.crashed&&i>=s?'gray':i<s?'ok':'')+'" title="write #'+(i+1)+'">'+(i+1)+'</span>';
+  $('#pChips').innerHTML=h||'<span class="muted">▶ 를 눌러 쓰기를 시작하세요</span>'}
+$('#rdbN').oninput=()=>{$('#rdbNv').textContent=$('#rdbN').value;pRender()};
+$('#pMode').onchange=()=>{$('#rdbWrap').style.display=$('#pMode').value==='rdb'?'':'none';pRender()};
+$('#rdbWrap').style.display='none';
+$('#pStart').onclick=()=>{if(P.timer||P.crashed)return;P.timer=setInterval(()=>{P.n++;pRender()},150)};
+$('#pCrash').onclick=()=>{if(P.crashed||!P.n)return;clearInterval(P.timer);P.timer=null;P.crashed=true;const lost=P.n-safeCount(P.n);
+  $('#pLost').textContent=lost;pRender();
+  const m=$('#pMode').value;
+  $('#pNote').innerHTML='💥 프로세스 크래시! 재시작 후 복구되는 데이터는 <b>'+safeCount(P.n)+'건</b>, 유실은 <b style="color:var(--bad)">'+lost+'건</b> ('+(lost/3).toFixed(1)+'초 분량). 회색 칩 = 유실된 쓰기.'+(m==='aof_always'?' (always는 매 쓰기마다 fsync → 가장 안전하지만 느림)':m==='aof_no'?' (no는 OS가 flush할 때까지 — 리눅스 기본 최대 ~30초)':'')};
+$('#pReset').onclick=()=>{clearInterval(P.timer);P={n:0,timer:null,crashed:false};$('#pLost').textContent='–';$('#pNote').textContent='';pRender()};
+pRender();
+
+/* ---------- eviction sim ---------- */
+const CAP=5;let EV,evc=0;
+function evInit(){EV=[];evc=0;$('#evLog').innerHTML='로그';evRender()}
+function evLog(s){$('#evLog').innerHTML+='<br>'+s;$('#evLog').scrollTop=1e9}
+function evRender(){
+  $('#evBox').innerHTML=EV.map(e=>'<div class="nodeBox"><b>'+esc(e.k)+'</b><div class="muted">last='+e.last+' · freq='+e.freq+'</div></div>').join('')||'<span class="muted">비어 있음 (용량 '+CAP+')</span>';
+  $('#evGets').innerHTML=EV.map(e=>'<button class="btn evg" data-k="'+esc(e.k)+'">GET '+esc(e.k)+'</button>').join('')||'<span class="muted">키 없음</span>';
+  $$('.evg').forEach(b=>b.onclick=()=>{const e=EV.find(x=>x.k===b.dataset.k);if(e){e.last=++evc;e.freq++;evLog('GET '+e.k+' → hit');evRender()}})}
+function evSet(k){
+  k=k.trim();if(!k)return;
+  const ex=EV.find(x=>x.k===k);if(ex){ex.last=++evc;evLog('SET '+k+' (이미 있음, 갱신)');evRender();return}
+  const pol=$('#evPol').value;
+  if(EV.length>=CAP){
+    if(pol==='noeviction'){evLog('<span style="color:#f87171">SET '+k+' → (error) OOM command not allowed when used memory &gt; maxmemory</span>');return}
+    let v;
+    if(pol==='lru')v=EV.reduce((a,b)=>b.last<a.last?b:a);
+    else if(pol==='lfu')v=EV.reduce((a,b)=>b.freq<a.freq||(b.freq===a.freq&&b.last<a.last)?b:a);
+    else v=EV[Math.floor(Math.random()*EV.length)];
+    EV=EV.filter(x=>x!==v);evLog('메모리 가득 → <b>'+esc(v.k)+'</b> 퇴출 ('+pol+')')}
+  EV.push({k,last:++evc,freq:1});evLog('SET '+esc(k)+' OK');evRender()}
+$('#evSet').onclick=()=>evSet($('#evKey').value);
+$('#evFill').onclick=()=>{evInit();['A','B','C','D','E'].forEach(k=>evSet(k))};
+$('#evReset').onclick=evInit;evInit();
+
+/* ---------- cache pattern tabs ---------- */
+const PAT=[
+ ['Cache-Aside (Lazy)',`<b>가장 흔한 패턴.</b> 앱이 캐시를 먼저 보고, 없으면(miss) DB에서 읽어 캐시에 채웁니다.<pre style="border-radius:8px">1. GET cache:user:42 → hit? 반환
+2. miss → SELECT ... FROM users WHERE id=42
+3. SET cache:user:42 &lt;json&gt; EX 600 (+지터)
+쓰기: DB UPDATE 후 <b>캐시 DEL</b> (갱신보다 삭제가 경쟁 상태에 안전)</pre>장점: 필요한 것만 캐싱, 캐시 장애 시에도 DB로 동작. 단점: 첫 요청 지연, 짧은 불일치 구간.`],
+ ['Write-Through',`쓰기 때 <b>캐시와 DB를 함께</b> 갱신(캐시 계층이 DB 쓰기를 대행).<pre style="border-radius:8px">앱 → 캐시 SET → (동기) DB 저장</pre>장점: 캐시가 항상 최신. 단점: 쓰기 지연 증가, 읽히지 않을 데이터도 캐싱.`],
+ ['Write-Behind',`캐시에 먼저 쓰고 <b>DB는 비동기로 나중에</b> 반영(배치/큐).<pre style="border-radius:8px">앱 → 캐시 SET → (큐/Stream) → 워커가 DB 반영</pre>장점: 쓰기 매우 빠름, 배치 가능. 단점: 캐시 장애 시 <b>유실 위험</b>, 복잡도. 카운터/조회수처럼 유실을 감수할 수 있는 데이터에 적합.`],
+ ['Read-Through',`앱은 캐시만 호출하고, miss 시 <b>캐시 계층이 DB를 로드</b>(라이브러리/프록시 지원 필요). Cache-Aside와 비슷하지만 로딩 책임이 캐시 쪽에 있음.`],
+ ['스탬피드 방지',`인기 키 만료 순간 한 요청만 재생성하도록 <b>락</b>을 겁니다.<pre style="border-radius:8px">v = GET key
+if v is None:
+    if SET lock:key 1 NX EX 10:      # 내가 재생성 담당
+        v = load_from_db(); SET key v EX 600+jitter; DEL lock:key
+    else:
+        sleep(50ms) 후 GET 재시도       # 남이 채워줄 때까지 대기</pre>보완: 논리적 만료(값 안에 expireAt 저장, 만료 후에도 옛 값을 주며 백그라운드 갱신).`]
+];
+(function(){const tabs=$('#cTabs');PAT.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{$$('#cTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#cBody').innerHTML=p[1]};tabs.appendChild(b);if(!i)b.click()})})();
+$('#jitterBtn').onclick=()=>{
+  const jit=$('#jitterOn').checked,bins=new Array(12).fill(0);
+  for(let i=0;i<100;i++){const t=600+(jit?Math.random()*120:0);bins[Math.min(11,Math.floor((t-600)/10))]++}
+  const mx=Math.max(...bins);
+  $('#jitterOut').innerHTML='만료 시각(600초 기준 +0~120초, 10초 구간)별 키 개수 — '+(jit?'<b>분산됨</b>':'<b style="color:var(--bad)">한 시점에 몰림 → DB 폭주 위험</b>')+bins.map((b,i)=>'<div style="display:flex;gap:8px;align-items:center"><span style="width:90px">+'+i*10+'~'+(i*10+10)+'s</span><div class="bar" style="width:'+(b/mx*60)+'%"></div> '+b+'</div>').join('')};
+
+/* ---------- cluster slots ---------- */
+function crc16(s){const b=new TextEncoder().encode(s);let c=0;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x1021)&0xffff:(c<<1)&0xffff}return c}
+function slotOf(key){const i=key.indexOf('{');if(i>=0){const j=key.indexOf('}',i+1);if(j>i+1)key=key.slice(i+1,j)}return crc16(key)%16384}
+function ranges(n){const r=[];let s=0;for(let i=0;i<n;i++){const e=Math.round((i+1)*16384/n)-1;r.push([s,e]);s=e+1}return r}
+function nodeOf(slot,n){return ranges(n).findIndex(r=>slot>=r[0]&&slot<=r[1])}
+function clRender(hit){const n=+$('#clN').value,r=ranges(n);$('#clNv').textContent=n;
+  $('#clNodes').innerHTML=r.map((x,i)=>'<div class="nodeBox '+(hit===i?'hit':'')+'"><b>Node '+(i+1)+'</b><div class="muted">slots '+x[0]+'–'+x[1]+'</div></div>').join('')}
+function clGo(k){k=k||$('#clKey').value;$('#clKey').value=k;const n=+$('#clN').value,s=slotOf(k),nd=nodeOf(s,n);clRender(nd);
+  const m=k.match(/\{([^}]+)\}/);
+  $('#clOut').innerHTML='key <code>'+esc(k)+'</code> → 해시 대상 <code>'+esc(m?m[1]:k)+'</code> → CRC16 = '+crc16(m?m[1]:k)+' → slot <b>'+s+'</b> → <b>Node '+(nd+1)+'</b>'+(m?' <span class="pill">해시태그 적용</span>':'')}
+$('#clGo').onclick=()=>clGo();$('#clN').oninput=()=>{clRender();$('#clBars').innerHTML=''};
+$$('[data-k]').forEach(b=>{if(b.closest('#cluster'))b.onclick=()=>clGo(b.dataset.k)});
+$('#clDist').onclick=()=>{const n=+$('#clN').value,c=new Array(n).fill(0);for(let i=1;i<=3000;i++)c[nodeOf(slotOf('user:'+i),n)]++;const mx=Math.max(...c);
+  $('#clBars').innerHTML=c.map((v,i)=>'<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:70px">Node '+(i+1)+'</span><div class="bar" style="width:'+(v/mx*60)+'%"></div> '+v+'</div>').join('')};
+clRender();clGo('user:1000');
+
+/* ---------- code ---------- */
+const CODE={
+docker:`# Redis 실행 (관리용 CLI 포함)
+docker run -d --name redis -p 6379:6379 redis:8
+
+# 접속
+docker exec -it redis redis-cli
+127.0.0.1:6379> PING
+PONG
+
+# 영속 볼륨 + 비밀번호
+docker run -d --name redis -p 6379:6379 \\
+  -v redis-data:/data redis:8 \\
+  redis-server --appendonly yes --requirepass change-me`,
+cli:`SET user:1:name "Kim"
+GET user:1:name
+SET session:abc 42 EX 1800          # 30분 TTL
+TTL session:abc
+INCR page:views
+EXPIRE page:views 86400
+EXISTS user:1:name
+DEL user:1:name
+UNLINK big:key                      # 비동기 삭제(큰 키)
+SCAN 0 MATCH user:* COUNT 100       # KEYS 대신 SCAN
+TYPE user:1
+OBJECT ENCODING user:1
+INFO memory
+INFO stats                          # keyspace_hits / misses`,
+tx:`# 트랜잭션: 명령을 묶어 순서대로 원자 실행 (롤백은 없음!)
+MULTI
+INCR stock:42
+LPUSH orders 1001
+EXEC
+
+# 낙관적 락: 감시 키가 바뀌면 EXEC 실패(nil)
+WATCH balance:alice
+MULTI
+DECRBY balance:alice 100
+EXEC
+
+# Lua 스크립트: 여러 단계를 원자적으로
+EVAL "if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end" 1 lock:42 mytoken
+
+# Pipeline: 왕복 횟수 절약 (원자성은 아님) → 클라이언트 라이브러리 기능`,
+py:`# pip install redis
+import redis, json, random
+
+r = redis.Redis(host='localhost', port=6379, decode_responses=True)
+
+# Cache-Aside
+def get_user(uid):
+    key = f'cache:user:{uid}'
+    if (v := r.get(key)) is not None:
+        return json.loads(v)
+    user = db_select_user(uid)                 # 원본 DB 조회
+    ttl = 600 + random.randint(0, 120)         # TTL + 지터
+    r.set(key, json.dumps(user), ex=ttl)
+    return user
+
+def update_user(uid, data):
+    db_update_user(uid, data)
+    r.delete(f'cache:user:{uid}')              # 갱신 대신 삭제
+
+# 파이프라인 (왕복 1번)
+with r.pipeline() as p:
+    for i in range(100):
+        p.incr(f'counter:{i}')
+    p.execute()
+
+# 해시 / 정렬 집합
+r.hset('user:1', mapping={'name': 'Kim', 'age': 30})
+r.zadd('rank', {'alice': 1500, 'bob': 1320})
+print(r.zrevrange('rank', 0, 9, withscores=True))`,
+node:`// npm i ioredis
+const Redis = require('ioredis');
+const redis = new Redis({ host: 'localhost', port: 6379 });   // 내부적으로 재연결 처리
+
+async function getUser(id) {
+  const key = 'cache:user:' + id;
+  const cached = await redis.get(key);
+  if (cached) return JSON.parse(cached);
+  const user = await dbSelectUser(id);
+  await redis.set(key, JSON.stringify(user), 'EX', 600 + Math.floor(Math.random() * 120));
+  return user;
+}
+
+// 파이프라인
+const res = await redis.pipeline()
+  .incr('views').expire('views', 86400).exec();
+
+// Pub/Sub은 구독 전용 연결을 따로 만든다
+const sub = new Redis();
+sub.subscribe('news');
+sub.on('message', (ch, msg) => console.log(ch, msg));
+await redis.publish('news', 'hello');`,
+spring:`// build.gradle: implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+// application.yml: spring.data.redis.host=localhost / port=6379
+
+@Configuration
+@EnableCaching
+class CacheConfig {
+  @Bean RedisCacheManager cacheManager(RedisConnectionFactory cf) {
+    var cfg = RedisCacheConfiguration.defaultCacheConfig()
+        .entryTtl(Duration.ofMinutes(10))
+        .serializeValuesWith(RedisSerializationContext.SerializationPair
+            .fromSerializer(new GenericJackson2JsonRedisSerializer()));
+    return RedisCacheManager.builder(cf).cacheDefaults(cfg).build();
+  }
+}
+
+@Service
+class UserService {
+  @Cacheable(cacheNames = "user", key = "#id")      // Cache-Aside를 어노테이션으로
+  public User find(long id) { return repo.findById(id).orElseThrow(); }
+
+  @CacheEvict(cacheNames = "user", key = "#u.id")
+  public void update(User u) { repo.save(u); }
+}
+
+// 직접 사용
+@Autowired StringRedisTemplate redis;
+redis.opsForValue().set("k", "v", Duration.ofMinutes(5));
+redis.opsForZSet().add("rank", "alice", 1500);`,
+rate:`# 고정 윈도우 레이트 리미터: 사용자당 1분에 100회
+import redis, time
+r = redis.Redis(decode_responses=True)
+
+def allow(user_id, limit=100, window=60):
+    key = f'rate:{user_id}:{int(time.time()) // window}'
+    pipe = r.pipeline()
+    pipe.incr(key)
+    pipe.expire(key, window)          # 윈도우 지나면 자동 삭제
+    count, _ = pipe.execute()
+    return count <= limit
+
+# 경계에서 2배 허용 문제가 신경 쓰이면 → 슬라이딩 윈도우(Sorted Set) 또는 토큰 버킷(Lua)`,
+lock:`# 분산 락: SET NX PX + 고유 토큰 + 안전한 해제(Lua)
+import uuid, redis
+r = redis.Redis(decode_responses=True)
+
+RELEASE = """
+if redis.call('get', KEYS[1]) == ARGV[1] then
+  return redis.call('del', KEYS[1])
+else
+  return 0
+end
+"""
+
+def acquire(name, ttl_ms=30000):
+    token = str(uuid.uuid4())
+    ok = r.set('lock:' + name, token, nx=True, px=ttl_ms)
+    return token if ok else None
+
+def release(name, token):
+    return r.eval(RELEASE, 1, 'lock:' + name, token)
+
+token = acquire('order:42')
+if token:
+    try:
+        ...                 # 임계 구역 (TTL보다 짧게 끝나야 함!)
+    finally:
+        release('order:42', token)   # 남의 락을 지우지 않도록 토큰 검증`,
+rank:`# 리더보드 (Sorted Set)
+ZADD leaderboard 1500 alice 1320 bob 1710 carol
+ZINCRBY leaderboard 100 bob             # 점수 증가
+ZREVRANGE leaderboard 0 9 WITHSCORES    # 상위 10명
+ZREVRANK leaderboard bob                # 내 순위 (0부터)
+ZSCORE leaderboard bob
+ZCOUNT leaderboard 1000 2000            # 점수 구간 인원
+ZREMRANGEBYRANK leaderboard 0 -101      # 상위 100명만 유지
+
+# 동점 처리: 점수 * 1e6 + (MAX_TS - 달성시각) 처럼 합성 점수 사용`,
+msg:`# Pub/Sub: 구독자가 없으면 메시지 유실 (저장 안 함)
+SUBSCRIBE news
+PUBLISH news "hello"
+
+# Stream: 영속 + 컨슈머 그룹 (RabbitMQ 큐와 유사한 용도)
+XADD orders * id 1001 amount 5000
+XGROUP CREATE orders workers $ MKSTREAM
+XREADGROUP GROUP workers c1 COUNT 10 BLOCK 5000 STREAMS orders >
+XACK orders workers 1700000000000-0          # 처리 완료 확인
+XPENDING orders workers                      # 미확인(처리 중/실패) 메시지
+XAUTOCLAIM orders workers c2 60000 0         # 죽은 소비자의 메시지 인계`,
+ops:`# 상태/메모리
+redis-cli INFO server | head
+redis-cli INFO memory       # used_memory_human, maxmemory, mem_fragmentation_ratio
+redis-cli INFO stats        # keyspace_hits/misses, evicted_keys, expired_keys
+redis-cli INFO replication  # role, connected_slaves, master_link_status
+
+# 문제 진단
+redis-cli --bigkeys                 # 큰 키 샘플링
+redis-cli MEMORY USAGE some:key
+redis-cli SLOWLOG GET 10            # 느린 명령
+redis-cli --latency                 # 지연 측정
+redis-cli CLIENT LIST
+
+# 설정 (운영 중 변경)
+redis-cli CONFIG GET maxmemory-policy
+redis-cli CONFIG SET maxmemory 2gb
+redis-cli CONFIG SET maxmemory-policy allkeys-lru
+
+# 영속성
+redis-cli BGSAVE        # RDB 스냅샷 (백그라운드)
+redis-cli BGREWRITEAOF  # AOF 압축`
+};
+$$('.codebox').forEach(box=>{
+  const items=JSON.parse(box.dataset.tabs);
+  const tabs=document.createElement('div');tabs.className='tabs';
+  const pre=document.createElement('pre'),code=document.createElement('code');pre.appendChild(code);
+  function show(k,btn){[...tabs.children].forEach(b=>b.classList.remove('on'));btn.classList.add('on');code.textContent=CODE[k]}
+  items.forEach(([label,k],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(k,b);tabs.appendChild(b);if(!i)show(k,b)});
+  const cp=document.createElement('button');cp.className='cp';cp.textContent='📋 복사';
+  cp.onclick=()=>{const t=code.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{cp.textContent='✅ 복사됨';setTimeout(()=>cp.textContent='📋 복사',1200)})};
+  tabs.appendChild(cp);box.appendChild(tabs);box.appendChild(pre)});
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:'Redis가 빠른 핵심 이유로 가장 알맞은 것은?',o:['디스크에 순차 기록','데이터를 메모리에 두고 명령을 단일 스레드로 실행','SQL 최적화기','항상 멀티스레드 락 사용'],a:1,e:'데이터가 RAM에 있고 명령 실행이 단일 스레드라 락 오버헤드가 없습니다. (6.0+는 네트워크 I/O만 멀티스레드 가능)'},
+ {q:'실시간 게임 랭킹(점수 순 Top 10)에 가장 알맞은 자료구조는?',o:['List','Hash','Sorted Set','String'],a:2,e:'Sorted Set은 score로 자동 정렬되고 ZREVRANGE로 상위 N을 O(log N + M)에 가져옵니다.'},
+ {q:'AOF everysec 설정에서 서버가 갑자기 죽었을 때 유실될 수 있는 양은?',o:['전부','최대 약 1초 분량','마지막 스냅샷 이후 전부','없음'],a:1,e:'매초 fsync하므로 최대 약 1초의 쓰기를 잃을 수 있습니다. 완전히 막으려면 always(성능 비용 큼).'},
+ {q:'운영 환경에서 전체 키 조회에 KEYS * 대신 써야 하는 명령은?',o:['FLUSHALL','SCAN','INFO','MONITOR'],a:1,e:'KEYS는 O(N)으로 단일 스레드를 블로킹합니다. SCAN은 커서로 나눠 조금씩 순회합니다.'},
+ {q:'Cluster에서 user:{42}:cart 와 user:{42}:profile 이 같은 노드에 저장되는 이유는?',o:['키 길이가 같아서','해시태그 {42}만 해시해 같은 슬롯이 되기 때문','자동 복제','우연'],a:1,e:'중괄호 안의 문자열만 CRC16으로 해시하므로 같은 슬롯 → 같은 노드가 되어 MGET/트랜잭션이 가능합니다.'},
+ {q:'인기 키가 만료되는 순간 DB로 요청이 몰리는 현상은?',o:['Cache Penetration','Cache Stampede','Replication lag','Big key'],a:1,e:'Stampede(thundering herd). 뮤텍스, TTL 지터, 선갱신으로 완화합니다.'}
+];
+$('#quizBox').innerHTML=QUIZ.map((q,i)=>'<div class="card q" data-i="'+i+'"><b>Q'+(i+1)+'. '+q.q+'</b>'+q.o.map((o,j)=>'<button class="btn opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<div class="ex">'+q.e+'</div></div>').join('');
+$$('.q .opt').forEach(b=>b.onclick=()=>{
+  const card=b.closest('.q'),q=QUIZ[+card.dataset.i],j=+b.dataset.j;
+  [...card.querySelectorAll('.opt')].forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right')});
+  if(j!==q.a)b.classList.add('wrong');card.querySelector('.ex').style.display='block'});
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ GitHub Pages로 배포되어 어디서나 브라우저로 볼 수 있습니다.
 | 카테고리 | 주제 | 내용 |
 |---|---|---|
 | messaging | [RabbitMQ](messaging/rabbitmq/index.html) | 개념, Exchange 라우팅·ack 시뮬레이터, 패턴, 코드 예제 |
+| database | [Redis](database/redis/index.html) | 자료구조 실습 터미널, 영속성·eviction 시뮬레이터, 캐시 전략, 클러스터 슬롯 계산기 |
 
 > 새 주제를 추가하면 이 표와 루트 `index.html`을 함께 갱신합니다.
 

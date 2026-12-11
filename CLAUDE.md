@@ -47,3 +47,6 @@
 
 - 주제 하나 추가/수정 = 커밋 하나. 메시지 예: `add: rabbitmq 개념/사용법 시각화`, `update: kafka 파티션 섹션 보강`.
 - 커밋·푸시는 사용자가 요청할 때만 수행한다.
+- **`배포해줘`** 라고 하면: 변경 사항을 위 형식의 메시지로 커밋 → `master`에 푸시 → GitHub Pages로 웹에서 접속 가능하게 한다.
+  - 푸시 후 `gh api repos/elkeipy/StudySecondBrain/pages/builds/latest`로 빌드 상태를 확인하고, 완료되면 해당 페이지의 URL(`https://elkeipy.github.io/StudySecondBrain/<카테고리>/<주제>/`)을 알려준다.
+  - 커밋할 변경이 없으면 그렇게 알리고, 빌드 상태만 확인한다.
