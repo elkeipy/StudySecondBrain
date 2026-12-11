@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RabbitMQ 개념과 사용법 · Study Second Brain</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bd:#e3e5e8;--ac:#ff6600;--ac2:#3b6fe0;--ok:#16a34a;--bad:#dc2626;--code:#14171c;--codefg:#e6e6e6;--hl:#fff3e6}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1d2026;--bd:#31353d;--ac:#ff8533;--ac2:#7aa2ff;--ok:#4ade80;--bad:#f87171;--code:#0c0e11;--hl:#2a2118}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--ac2)}
+header.top{padding:28px 20px 12px;max-width:1040px;margin:0 auto}
+header.top .back{font-size:14px;text-decoration:none}
+h1{margin:6px 0 4px;font-size:32px}
+.lead{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:1040px;margin:0 auto;padding:8px 20px;display:flex;gap:6px}
+nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--fg);font-size:14px;border:1px solid transparent}
+nav a:hover,nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1040px;margin:0 auto;padding:8px 20px 60px}
+section{margin:44px 0}
+h2{font-size:24px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
+h3{font-size:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hl);color:var(--ac);border:1px solid var(--ac);margin-right:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--hl);padding:1px 6px;border-radius:5px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:14px 16px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--code);border-radius:10px 10px 0 0;padding:6px 6px 0}
+.tabs button{border:0;background:transparent;color:#9aa0aa;padding:7px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-size:13px}
+.tabs button.on{background:#262a31;color:#fff}
+.tabs .cp{margin-left:auto;color:#ff9a55}
+.codebox{margin:10px 0}
+button.btn,select,input[type=text]{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--ac)}
+button.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.btn.danger{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.muted{color:var(--mut);font-size:14px}
+/* architecture */
+svg text{font-family:inherit}
+.node{cursor:pointer}
+.node rect{fill:var(--card);stroke:var(--bd);stroke-width:2;transition:.15s}
+.node:hover rect,.node.on rect{stroke:var(--ac);fill:var(--hl)}
+.node text{fill:var(--fg);font-size:14px;pointer-events:none}
+.arrow{stroke:var(--mut);stroke-width:2;fill:none;marker-end:url(#ah)}
+#archInfo{min-height:96px;margin-top:10px}
+/* exchange sim */
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.sim{grid-template-columns:1fr}}
+.bind{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;margin:5px 0;font-size:14px;transition:.2s;background:var(--card)}
+.bind.hit{border-color:var(--ok);background:rgba(22,163,74,.12)}
+.bind.miss{opacity:.55}
+.bind .x{margin-left:auto;cursor:pointer;color:var(--bad);border:0;background:none;font-size:16px}
+.qbox{border:2px solid var(--bd);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--card);min-height:56px}
+.qbox.flash{animation:fl .9s}
+@keyframes fl{0%{border-color:var(--ok);background:rgba(22,163,74,.25)}100%{border-color:var(--bd)}}
+.qbox b{font-size:14px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--ac);color:#fff}
+.chip.re{background:#8b5cf6}
+.log{max-height:160px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:8px;padding:8px 12px;margin-top:8px}
+/* ack sim */
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{flex:1;min-width:110px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
+.stat b{display:block;font-size:24px}
+.lane{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin:6px 0}
+.cons{border:2px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:60px;background:var(--card)}
+.cons.dead{opacity:.45;border-style:dashed;border-color:var(--bad)}
+.lbl{font-size:13px;color:var(--mut)}
+input[type=range]{vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hl)}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.q{margin:12px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:4px 0;cursor:pointer}
+.q .opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.q .opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.q .ex{display:none;margin-top:6px;font-size:14px;color:var(--mut)}
+footer{max-width:1040px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../index.html">← 목차</a>
+  <h1>🐇 RabbitMQ</h1>
+  <p class="lead">메시지를 "중간에서 받아 알맞은 곳으로 전달해 주는" 오픈소스 메시지 브로커. 개념 → 구조 → 라우팅 → 신뢰성 → 실전 코드까지.</p>
+</header>
+<nav><div class="in" id="nav">
+  <a href="#concept">개념</a><a href="#arch">구조</a><a href="#routing">라우팅 시뮬레이터</a><a href="#reliab">신뢰성 시뮬레이터</a><a href="#patterns">패턴</a><a href="#code">사용법</a><a href="#ops">운영/CLI</a><a href="#pitfall">함정/Best practice</a><a href="#compare">비교</a><a href="#quiz">퀴즈</a>
+</div></nav>
+<main>
+
+<section id="concept">
+  <h2>1. 개념: RabbitMQ란?</h2>
+  <p><b>RabbitMQ</b>는 Erlang으로 만들어진 오픈소스 <b>메시지 브로커(message broker)</b>입니다. 기본 프로토콜은 <b>AMQP 0-9-1</b>이고, 4.0부터 AMQP 1.0을 기본 지원하며 MQTT, STOMP 등도 플러그인으로 쓸 수 있습니다. 송신자(Producer)가 메시지를 브로커에 맡기면, 브로커가 규칙에 따라 큐에 넣고, 수신자(Consumer)가 가져가 처리합니다.</p>
+  <h3>왜 필요한가? (직접 호출 vs 메시지 큐)</h3>
+  <div class="grid">
+    <div class="card"><b>🔗 결합도 감소</b><br>보내는 쪽은 받는 쪽의 주소·상태·언어를 몰라도 됩니다. 브로커 주소만 알면 됩니다.</div>
+    <div class="card"><b>🌊 부하 완충 (버퍼링)</b><br>트래픽이 몰려도 큐가 쌓아두고 소비자가 자기 속도로 처리합니다.</div>
+    <div class="card"><b>⏱ 비동기 처리</b><br>이메일 발송, 이미지 변환처럼 오래 걸리는 일을 응답 경로에서 빼냅니다.</div>
+    <div class="card"><b>📈 수평 확장</b><br>같은 큐에 소비자를 늘리면 처리량이 늘어납니다 (competing consumers).</div>
+    <div class="card"><b>🛡 장애 격리</b><br>소비자가 죽어도 메시지는 큐에 남아 있다가 복구 후 처리됩니다.</div>
+    <div class="card"><b>🔀 유연한 라우팅</b><br>Exchange + Binding으로 "누가 어떤 메시지를 받을지"를 broker 안에서 선언적으로 정합니다.</div>
+  </div>
+  <h3>핵심 용어 한눈에</h3>
+  <div class="tblwrap"><table>
+    <tr><th>용어</th><th>의미</th></tr>
+    <tr><td><b>Producer</b></td><td>메시지를 발행하는 애플리케이션. <u>큐에 직접 보내지 않고 Exchange에 발행</u>합니다.</td></tr>
+    <tr><td><b>Exchange</b></td><td>메시지를 받아 규칙(타입 + binding)에 따라 큐로 분배하는 라우터. 메시지를 저장하지 않습니다.</td></tr>
+    <tr><td><b>Binding</b></td><td>Exchange와 Queue를 잇는 규칙. 보통 binding key(또는 header 조건)를 가집니다.</td></tr>
+    <tr><td><b>Routing key</b></td><td>메시지에 붙는 문자열 주소. Exchange가 binding key와 비교합니다.</td></tr>
+    <tr><td><b>Queue</b></td><td>메시지가 소비될 때까지 저장되는 FIFO 버퍼.</td></tr>
+    <tr><td><b>Consumer</b></td><td>큐에서 메시지를 받아 처리하고 <code>ack</code>를 보내는 쪽.</td></tr>
+    <tr><td><b>Connection / Channel</b></td><td>Connection은 TCP 연결(비쌈), Channel은 그 위의 가벼운 가상 연결. 스레드마다 Channel을 따로 씁니다.</td></tr>
+    <tr><td><b>Virtual host (vhost)</b></td><td>하나의 브로커 안의 논리적 분리 공간(네임스페이스+권한 단위). 기본 <code>/</code>.</td></tr>
+  </table></div>
+</section>
+
+<section id="arch">
+  <h2>2. 구조: 메시지는 어떻게 흐르나</h2>
+  <p class="muted">각 상자를 클릭하면 설명이 나옵니다.</p>
+  <div class="card">
+  <svg id="archSvg" viewBox="0 0 900 250" width="100%" role="img" aria-label="RabbitMQ 구조도">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs>
+    <rect x="195" y="14" width="500" height="222" rx="14" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="205" y="34" fill="var(--ac)" font-size="13">Broker (vhost "/")</text>
+    <g class="node" data-k="producer"><rect x="15" y="95" width="130" height="60" rx="10"/><text x="80" y="130" text-anchor="middle">Producer</text></g>
+    <g class="node" data-k="exchange"><rect x="225" y="95" width="130" height="60" rx="10"/><text x="290" y="130" text-anchor="middle">Exchange</text></g>
+    <g class="node" data-k="q1"><rect x="470" y="55" width="130" height="44" rx="10"/><text x="535" y="82" text-anchor="middle">Queue A</text></g>
+    <g class="node" data-k="q2"><rect x="470" y="150" width="130" height="44" rx="10"/><text x="535" y="177" text-anchor="middle">Queue B</text></g>
+    <g class="node" data-k="consumer"><rect x="755" y="55" width="130" height="44" rx="10"/><text x="820" y="82" text-anchor="middle">Consumer 1</text></g>
+    <g class="node" data-k="consumer"><rect x="755" y="150" width="130" height="44" rx="10"/><text x="820" y="177" text-anchor="middle">Consumer 2</text></g>
+    <path class="arrow" d="M145 125H223"/>
+    <path class="arrow" d="M355 115L468 80"/><path class="arrow" d="M355 135L468 170"/>
+    <path class="arrow" d="M600 77H753"/><path class="arrow" d="M600 172H753"/>
+    <text x="150" y="115" font-size="11" fill="var(--mut)">publish</text>
+    <text x="378" y="88" font-size="11" fill="var(--mut)" transform="rotate(-18 378 88)">binding</text>
+    <text x="378" y="178" font-size="11" fill="var(--mut)" transform="rotate(18 378 178)">binding</text>
+    <text x="630" y="70" font-size="11" fill="var(--mut)">deliver</text>
+    <text x="640" y="190" font-size="11" fill="var(--mut)">← ack</text>
+  </svg>
+  <div id="archInfo" class="card" style="background:var(--hl)">상자를 클릭해 보세요.</div>
+  </div>
+  <h3>메시지 한 건의 일생</h3>
+  <ol>
+    <li>Producer가 <b>exchange + routing key</b>와 함께 메시지를 발행합니다 (Channel 사용).</li>
+    <li>Exchange가 타입에 맞는 규칙으로 <b>binding</b>을 검사해 일치하는 큐를 고릅니다. 일치하는 큐가 없으면 메시지는 <b>버려집니다</b>(<code>mandatory</code> 플래그를 주면 반환).</li>
+    <li>메시지가 큐에 쌓입니다. (큐가 durable이고 메시지가 persistent면 디스크에도 기록)</li>
+    <li>브로커가 consumer에게 <b>push</b>로 전달합니다 (<code>basic.consume</code>). <code>prefetch</code>가 한 번에 받을 수 있는 미확인 메시지 수를 제한합니다.</li>
+    <li>Consumer가 처리 후 <b>ack</b>. 그제야 큐에서 삭제됩니다. 실패하면 <code>nack/reject</code>로 재큐잉하거나 DLX로 보냅니다.</li>
+  </ol>
+  <div class="card"><b>💡 기본 Exchange(default exchange)</b><br>이름이 빈 문자열인 direct exchange. 모든 큐가 "큐 이름 = binding key"로 자동 바인딩되어 있어서, <code>exchange=''</code>, <code>routing_key='큐이름'</code>으로 보내면 그 큐에 바로 들어갑니다. 튜토리얼에서 "큐로 직접 보낸다"처럼 보이는 것은 이 동작입니다.</div>
+</section>
+
+<section id="routing">
+  <h2>3. 라우팅 시뮬레이터 (Exchange 4종)</h2>
+  <p>Exchange 타입에 따라 같은 메시지가 서로 다른 큐로 갑니다. 타입을 고르고, binding을 추가·삭제하고, 메시지를 보내 보세요.</p>
+  <div class="grid" style="margin-bottom:10px">
+    <div class="card"><span class="pill">direct</span>routing key가 binding key와 <b>정확히 일치</b>하는 큐로.</div>
+    <div class="card"><span class="pill">fanout</span>key 무시, 바인딩된 <b>모든 큐로 복제</b>(브로드캐스트).</div>
+    <div class="card"><span class="pill">topic</span>점(.)으로 구분된 단어 패턴. <code>*</code>=단어 정확히 1개, <code>#</code>=0개 이상.</div>
+    <div class="card"><span class="pill">headers</span>routing key 대신 <b>헤더 값</b>으로 매칭. <code>x-match</code>=all/any.</div>
+  </div>
+  <div class="card">
+    <div class="row"><b>Exchange 타입:</b>
+      <select id="exType"><option>direct</option><option>fanout</option><option selected>topic</option><option>headers</option></select>
+      <button class="btn" id="exReset">프리셋 초기화</button>
+    </div>
+    <div class="sim">
+      <div>
+        <div class="lbl">Bindings (Exchange → Queue)</div>
+        <div id="bindList"></div>
+        <div class="row" id="addBind">
+          <select id="bQueue"></select>
+          <input type="text" id="bKey" size="16" placeholder="binding key">
+          <select id="bMatch" style="display:none"><option>all</option><option>any</option></select>
+          <button class="btn" id="bAdd">+ binding 추가</button>
+        </div>
+        <div class="muted" id="bHelp"></div>
+      </div>
+      <div>
+        <div class="lbl">Queues</div>
+        <div id="qList"></div>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--bd);margin:12px 0">
+    <div class="row">
+      <b>Publish:</b>
+      <span id="pkWrap"><input type="text" id="pKey" size="18" value="app.error"> <span class="muted">routing key</span></span>
+      <span id="phWrap" style="display:none"><input type="text" id="pHdr" size="26" value="level=error,app=web"> <span class="muted">headers (k=v,k=v)</span></span>
+      <button class="btn pri" id="pSend">▶ 메시지 보내기</button>
+      <button class="btn" id="pClear">큐 비우기</button>
+    </div>
+    <div class="log" id="exLog">로그가 여기 표시됩니다.</div>
+  </div>
+</section>
+
+<section id="reliab">
+  <h2>4. 신뢰성 시뮬레이터: ack · prefetch · 장애</h2>
+  <p>큐에 메시지 12개가 있고, 빠른 소비자와 느린 소비자가 경쟁합니다. 설정을 바꾸고 <b>소비자를 죽여</b> 보세요.</p>
+  <div class="card">
+    <div class="row">
+      <label><b>Ack 모드:</b> <select id="ackMode"><option value="manual">manual ack (권장)</option><option value="auto">auto-ack (autoAck=true)</option></select></label>
+      <label><b>prefetch:</b> <input type="range" id="pf" min="1" max="10" value="1"> <span id="pfv">1</span></label>
+      <button class="btn pri" id="aStart">▶ 시작</button>
+      <button class="btn" id="aPause">⏸ 정지</button>
+      <button class="btn" id="aReset">↺ 리셋</button>
+    </div>
+    <div class="stat">
+      <div>Ready<b id="sReady">0</b></div><div>Unacked<b id="sUn">0</b></div><div>Acked(완료)<b id="sAck" style="color:var(--ok)">0</b></div><div>유실<b id="sLost" style="color:var(--bad)">0</b></div>
+    </div>
+    <div class="lane"><div><b>Queue</b><div class="lbl">ready 메시지</div></div><div class="cons" id="aQueue"></div></div>
+    <div class="lane"><div><b>Consumer 1</b><div class="lbl">빠름 (1틱)</div><button class="btn danger" id="k1" style="margin-top:4px">💥 kill</button></div><div class="cons" id="aC1"></div></div>
+    <div class="lane"><div><b>Consumer 2</b><div class="lbl">느림 (3틱)</div><button class="btn danger" id="k2" style="margin-top:4px">💥 kill</button></div><div class="cons" id="aC2"></div></div>
+    <div class="muted" id="aNote"></div>
+    <div class="muted">보라색 칩 = 재전달(redelivered)된 메시지. 죽은 소비자는 <b>♻ 복구</b>로 되살립니다.</div>
+  </div>
+  <h3>여기서 배울 점</h3>
+  <ul>
+    <li><b>prefetch=1</b>이면 느린 소비자가 쌓아두지 않고 빠른 소비자가 더 많이 처리합니다(공정 분배). prefetch를 크게 하면 느린 소비자 쪽에 메시지가 몰립니다. 기본값(무제한)은 위험합니다.</li>
+    <li><b>auto-ack</b>는 전달 즉시 삭제하므로 소비자가 죽으면 처리 중이던 메시지가 <b>유실</b>됩니다.</li>
+    <li><b>manual ack</b>는 연결이 끊기면 unacked 메시지가 자동으로 <b>ready로 복귀(requeue)</b>됩니다. 대신 <b>최소 1회(at-least-once)</b> 전달이라 중복 처리 가능성이 있어 소비자는 <b>멱등(idempotent)</b>해야 합니다.</li>
+  </ul>
+  <h3>신뢰성 체크 3단 세트</h3>
+  <div class="grid">
+    <div class="card"><b>① 저장</b><br>durable queue + persistent 메시지(<code>delivery_mode=2</code>). 가능하면 <b>quorum queue</b>.</div>
+    <div class="card"><b>② 발행 확인</b><br><b>Publisher confirms</b>로 브로커가 안전하게 받았는지 확인. 라우팅 실패는 <code>mandatory</code> + return 처리.</div>
+    <div class="card"><b>③ 소비 확인</b><br><b>manual ack</b> + prefetch + 실패 시 DLX / 재시도 한도.</div>
+  </div>
+</section>
+
+<section id="patterns">
+  <h2>5. 대표 메시징 패턴</h2>
+  <div class="tabs" id="patTabs"></div>
+  <div class="card" id="patBody" style="border-radius:0 0 12px 12px;border-top:0"></div>
+</section>
+
+<section id="code">
+  <h2>6. 사용법: 설치부터 코드까지</h2>
+  <h3>① 실행 (Docker)</h3>
+  <div class="codebox" data-tabs='[["Docker","docker"],["Docker Compose","compose"]]'></div>
+  <p class="muted">포트: <code>5672</code> AMQP · <code>15672</code> 관리 UI · <code>5671</code> AMQP+TLS · <code>25672</code> 클러스터 통신 · <code>1883</code> MQTT. 기본 계정 <code>guest/guest</code>는 <b>localhost에서만</b> 접속 가능하므로 운영에서는 사용자를 새로 만드세요.</p>
+  <h3>② 클라이언트 코드 (Work queue + confirms + manual ack)</h3>
+  <div class="codebox" data-tabs='[["Python · 발행","py_pub"],["Python · 소비","py_con"],["Node.js","node"],["Spring AMQP","spring"]]'></div>
+  <h3>③ Topic Exchange + Dead Letter 선언 예</h3>
+  <div class="codebox" data-tabs='[["Python","py_dlx"]]'></div>
+</section>
+
+<section id="ops">
+  <h2>7. 운영 · CLI 치트시트</h2>
+  <div class="codebox" data-tabs='[["rabbitmqctl","ctl"],["rabbitmqadmin","admin"],["HTTP API","http"]]'></div>
+  <h3>큐 타입 선택</h3>
+  <div class="tblwrap"><table>
+    <tr><th>타입</th><th>특징</th><th>언제</th></tr>
+    <tr><td><b>Quorum</b></td><td>Raft 기반 복제, 데이터 안전성 우선, 클러스터 권장 기본값. poison message 재전달 횟수 제한(<code>x-delivery-limit</code>) 지원.</td><td>대부분의 업무용 큐</td></tr>
+    <tr><td><b>Classic</b></td><td>가장 단순, 단일 노드에 적합. (미러링 방식 HA는 4.0에서 제거)</td><td>임시/비중요 큐, 단일 노드</td></tr>
+    <tr><td><b>Stream</b></td><td>append-only 로그, 비파괴 읽기, offset 재생. Kafka와 유사한 모델.</td><td>대용량 팬아웃, 이력 재생</td></tr>
+  </table></div>
+</section>
+
+<section id="pitfall">
+  <h2>8. 흔한 함정 & Best practice</h2>
+  <details open><summary>❌ 큐가 안 비워지고 계속 쌓인다</summary>소비자 처리 속도 &lt; 유입 속도이거나, ack를 안 보내 <b>unacked가 쌓인</b> 경우입니다. 관리 UI에서 ready/unacked를 구분해 보세요. 소비자 확장, prefetch 조정, 처리 시간 단축, <code>x-max-length</code>/TTL 같은 상한을 고려합니다.</details>
+  <details><summary>❌ 메시지가 사라졌다 (에러도 없이)</summary>① 라우팅 키/바인딩 불일치로 어느 큐에도 안 간 경우(기본은 조용히 drop) → <code>mandatory</code>+return 핸들러 또는 alternate exchange. ② auto-ack로 소비 후 크래시. ③ non-durable 큐/non-persistent 메시지가 브로커 재시작 시 소멸. ④ publisher confirm 미사용.</details>
+  <details><summary>❌ 무한 재전달 루프 (poison message)</summary>예외마다 <code>nack(requeue=true)</code>를 하면 같은 메시지가 계속 돌아옵니다. 재시도 횟수 한도를 두고, 한도를 넘으면 <code>requeue=false</code>로 <b>DLX(Dead Letter Exchange)</b>에 보내 별도 큐에서 분석하세요. Quorum queue는 <code>x-delivery-limit</code>을 지원합니다.</details>
+  <details><summary>❌ Connection을 요청마다 열고 닫음</summary>Connection은 비싸므로 앱당 소수로 <b>장수명 유지</b>, Channel은 스레드마다 하나. Channel은 스레드 간 공유하지 않습니다. 발행용/소비용 Connection을 분리하면 backpressure 영향을 줄입니다.</details>
+  <details><summary>❌ 소비자 ack 타임아웃으로 연결이 끊김</summary>consumer ack 제한 시간(기본 30분) 안에 ack하지 못하면 channel이 닫힙니다. 긴 작업은 분할하거나 timeout 설정을 검토하세요.</details>
+  <details><summary>✅ Best practice 요약</summary>
+    <ul>
+      <li>운영 큐: <b>quorum + durable + persistent + publisher confirms + manual ack</b></li>
+      <li>prefetch는 명시적으로 설정 (작업이 무거우면 1~수십, 가벼우면 더 크게 측정 후 결정)</li>
+      <li>소비자는 <b>멱등</b>하게. 메시지에 <code>message_id</code>를 넣어 중복 제거</li>
+      <li>실패 경로: DLX + 지연 재시도(TTL 큐) + 한도 + 모니터링 알람</li>
+      <li>큐/Exchange 선언은 <b>선언 코드를 일관</b>되게(인자가 다르면 <code>PRECONDITION_FAILED</code>), 가능하면 definitions나 IaC로 관리</li>
+      <li>vhost와 사용자 권한을 서비스별로 분리, TLS 사용, guest 계정 비활성화</li>
+      <li>메트릭: 큐 길이(ready/unacked), 소비율, 메모리/디스크 알람, 연결 수 → Prometheus 플러그인</li>
+    </ul>
+  </details>
+</section>
+
+<section id="compare">
+  <h2>9. 비교: 언제 RabbitMQ인가?</h2>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>RabbitMQ</th><th>Apache Kafka</th><th>AWS SQS</th></tr>
+    <tr><th>모델</th><td>스마트 브로커 / 단순 소비자 (큐 기반 push)</td><td>분산 커밋 로그 (소비자가 offset으로 pull)</td><td>관리형 큐 (pull)</td></tr>
+    <tr><th>라우팅</th><td>★ Exchange/Binding으로 풍부</td><td>토픽+파티션 키 위주</td><td>단순 (SNS와 조합)</td></tr>
+    <tr><th>메시지 보관</th><td>소비(ack)되면 삭제 (Stream 제외)</td><td>보존 기간 동안 유지, 재처리/리플레이 용이</td><td>소비 후 삭제, 최대 14일</td></tr>
+    <tr><th>순서</th><td>단일 큐·단일 소비자일 때 보장</td><td>파티션 내 보장</td><td>FIFO 큐에서 보장</td></tr>
+    <tr><th>처리량</th><td>수만~수십만 msg/s 수준</td><td>매우 높음 (수백만 msg/s)</td><td>사실상 무제한 확장</td></tr>
+    <tr><th>적합</th><td>작업 큐, 복잡한 라우팅, RPC, 마이크로서비스 이벤트</td><td>이벤트 스트리밍, 로그 수집, 이벤트 소싱</td><td>운영 부담 없는 단순 비동기 처리</td></tr>
+  </table></div>
+  <p class="muted">처리량 수치는 환경·메시지 크기에 따라 크게 달라지는 대략적 비교입니다. 선택 기준: "작업을 나눠 처리/유연한 라우팅" → RabbitMQ, "이벤트 이력을 쌓고 다시 읽기" → Kafka(또는 RabbitMQ Stream).</p>
+</section>
+
+<section id="quiz">
+  <h2>10. 셀프 퀴즈</h2>
+  <div id="quizBox"></div>
+  <div class="card"><b>✅ 마무리 체크리스트</b>
+    <ul>
+      <li>Producer는 큐가 아니라 <b>Exchange</b>에 발행한다.</li>
+      <li>Exchange 4종(direct/fanout/topic/headers)의 매칭 규칙을 설명할 수 있다.</li>
+      <li>ack / nack / requeue / DLX 의 차이를 안다.</li>
+      <li>prefetch가 공정 분배와 메모리에 미치는 영향을 안다.</li>
+      <li>durable + persistent + confirms + manual ack 조합의 이유를 안다.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>
+  작성일 2026-12-11 · 참고: <a href="https://www.rabbitmq.com/docs" target="_blank" rel="noopener">RabbitMQ 공식 문서</a> (Tutorials, Reliability Guide, Quorum Queues, Publishers/Consumers) · 버전에 따라 기본값·기능이 달라질 수 있으니 운영 적용 전 공식 문서를 확인하세요.
+</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+/* ---------- nav highlight ---------- */
+const secs=$$('main section'),links=$$('#nav a');
+addEventListener('scroll',()=>{let cur=secs[0].id;secs.forEach(s=>{if(s.getBoundingClientRect().top<90)cur=s.id});links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+/* ---------- architecture ---------- */
+const ARCH={
+ producer:'<b>Producer</b> – 메시지를 만들어 <b>Exchange에 발행</b>합니다. 큐 이름이 아니라 (exchange, routing key)를 지정합니다. 발행 후 <b>publisher confirm</b>으로 브로커 수신 확인을 받을 수 있습니다.',
+ exchange:'<b>Exchange</b> – 라우터입니다. 타입(direct/fanout/topic/headers)과 binding 규칙으로 메시지를 큐로 보냅니다. <u>메시지를 저장하지 않으므로</u> 일치하는 큐가 없으면 메시지는 사라집니다(mandatory/alternate exchange 제외).',
+ q1:'<b>Queue</b> – 메시지를 소비될 때까지 보관하는 FIFO 버퍼. 속성: durable(재시작 후 유지), exclusive, auto-delete, TTL, max-length, DLX, 큐 타입(classic/quorum/stream) 등. <b>같은 Exchange에서 여러 큐로 복제</b>되어 들어갈 수 있습니다.',
+ q2:'<b>Queue</b> – Queue A와 독립된 큐입니다. fanout/topic에서는 같은 메시지의 <b>복사본</b>이 각 큐에 들어가고, 각 큐는 자기 소비자들에게 따로 분배합니다. (큐 내부에서는 경쟁 소비, 큐 사이에서는 복제)',
+ consumer:'<b>Consumer</b> – 큐를 구독하고 메시지를 받아 처리한 뒤 <b>ack</b>를 보냅니다. 한 큐에 소비자가 여러 명이면 메시지는 <b>라운드로빈(prefetch 한도 내)</b>으로 나뉩니다. 처리 실패 시 nack/reject로 재큐잉 또는 dead-letter.'
+};
+$$('#archSvg .node').forEach(n=>n.addEventListener('click',()=>{
+  $$('#archSvg .node').forEach(x=>x.classList.remove('on'));n.classList.add('on');$('#archInfo').innerHTML=ARCH[n.dataset.k]}));
+
+/* ---------- routing simulator ---------- */
+const QUEUES=['q.alert','q.file','q.all'];
+const PRESETS={
+ direct:[{q:'q.alert',key:'error'},{q:'q.file',key:'error'},{q:'q.file',key:'warning'},{q:'q.file',key:'info'}],
+ fanout:[{q:'q.alert',key:''},{q:'q.file',key:''},{q:'q.all',key:''}],
+ topic:[{q:'q.alert',key:'*.error'},{q:'q.file',key:'app.#'},{q:'q.all',key:'#'}],
+ headers:[{q:'q.alert',key:'level=error',m:'all'},{q:'q.file',key:'level=error,app=web',m:'any'},{q:'q.all',key:'',m:'all'}]
+};
+const DEFKEY={direct:'error',fanout:'(무시됨)',topic:'app.error',headers:''};
+const HELP={direct:'binding key와 routing key가 <b>완전히 같을 때</b>만 매칭. 같은 key를 여러 큐에 바인딩하면 복제됩니다.',
+ fanout:'binding key는 의미 없음. 바인딩된 큐 전부에 복사.',
+ topic:'<code>*</code> 단어 1개 · <code>#</code> 단어 0개 이상. 예: <code>app.#</code> 는 app, app.error, app.db.slow 모두 매칭. <code>*.error</code> 는 app.error 매칭, app.db.error는 불일치.',
+ headers:'binding 입력: <code>k=v,k=v</code>. x-match=<b>all</b>이면 전부 일치, <b>any</b>면 하나만 일치하면 매칭. 빈 조건 + all 은 모든 메시지 매칭.'};
+let binds=[],counts={},msgs={},seq=0;
+function topicMatch(p,k){
+  const P=p.split('.'),K=k.split('.');
+  function m(i,j){
+    if(i===P.length)return j===K.length;
+    if(P[i]==='#'){for(let t=j;t<=K.length;t++)if(m(i+1,t))return true;return false}
+    if(j===K.length)return false;
+    if(P[i]==='*'||P[i]===K[j])return m(i+1,j+1);
+    return false}
+  return m(0,0)}
+function parseKV(s){const o={};s.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{const i=x.indexOf('=');if(i>0)o[x.slice(0,i).trim()]=x.slice(i+1).trim()});return o}
+function matches(type,b,rk,hdr){
+  if(type==='fanout')return true;
+  if(type==='direct')return b.key===rk;
+  if(type==='topic')return topicMatch(b.key,rk);
+  const want=parseKV(b.key),keys=Object.keys(want);
+  if(!keys.length)return true; // 조건 없음
+  const test=k=>hdr[k]!==undefined&&hdr[k]===want[k];
+  return b.m==='any'?keys.some(test):keys.every(test)}
+function type(){return $('#exType').value}
+function loadPreset(){
+  const t=type();binds=PRESETS[t].map(x=>({...x}));
+  $('#bMatch').style.display=t==='headers'?'':'none';
+  $('#bKey').style.display=t==='fanout'?'none':'';
+  $('#bKey').placeholder=t==='headers'?'k=v,k=v':'binding key';
+  $('#pkWrap').style.display=t==='headers'?'none':'';
+  $('#phWrap').style.display=t==='headers'?'':'none';
+  $('#pKey').disabled=t==='fanout';
+  $('#pKey').value=DEFKEY[t];
+  $('#bHelp').innerHTML=HELP[t];
+  renderBinds();renderQueues();}
+function renderBinds(hit){
+  const t=type();
+  $('#bindList').innerHTML=binds.map((b,i)=>{
+    const lab=t==='fanout'?'(모든 메시지)':t==='headers'?(esc(b.key)||'(조건 없음)')+' · x-match='+b.m:'<code>'+esc(b.key)+'</code>';
+    const cls=hit?(hit.has(i)?'hit':'miss'):'';
+    return '<div class="bind '+cls+'">'+lab+' → <b>'+b.q+'</b><button class="x" data-i="'+i+'" title="삭제">✕</button></div>'}).join('')||'<div class="muted">binding이 없습니다. 이러면 모든 메시지가 버려집니다.</div>';
+  $$('#bindList .x').forEach(x=>x.onclick=()=>{binds.splice(+x.dataset.i,1);renderBinds()})}
+function renderQueues(flash){
+  $('#qList').innerHTML=QUEUES.map(q=>'<div class="qbox '+(flash&&flash.has(q)?'flash':'')+'"><b>'+q+'</b> <span class="muted">('+(msgs[q]||[]).length+')</span><div class="chips">'+(msgs[q]||[]).slice(-12).map(m=>'<span class="chip" title="'+esc(m.t)+'">#'+m.id+'</span>').join('')+'</div></div>').join('')}
+function log(s){const l=$('#exLog');if(l.dataset.init!=='1'){l.innerHTML='';l.dataset.init='1'}l.innerHTML+=s+'<br>';l.scrollTop=1e9}
+$('#bQueue').innerHTML=QUEUES.map(q=>'<option>'+q+'</option>').join('');
+$('#exType').onchange=loadPreset;
+$('#exReset').onclick=()=>{msgs={};loadPreset()};
+$('#bAdd').onclick=()=>{const t=type();binds.push({q:$('#bQueue').value,key:t==='fanout'?'':$('#bKey').value.trim(),m:$('#bMatch').value});$('#bKey').value='';renderBinds()};
+$('#pClear').onclick=()=>{msgs={};renderQueues()};
+$('#pSend').onclick=()=>{
+  const t=type(),rk=$('#pKey').value.trim(),hdr=parseKV($('#pHdr').value),id=++seq;
+  const hit=new Set(),to=new Set();
+  binds.forEach((b,i)=>{if(matches(t,b,rk,hdr)){hit.add(i);to.add(b.q)}});
+  const desc=t==='headers'?JSON.stringify(hdr):t==='fanout'?'(fanout)':'key="'+rk+'"';
+  to.forEach(q=>{(msgs[q]=msgs[q]||[]).push({id,t:desc})});
+  renderBinds(hit);renderQueues(to);
+  log('#'+id+' '+t+' '+esc(desc)+' → '+(to.size?[...to].join(', '):'<span style="color:#f87171">매칭 없음 → 버려짐 (drop)</span>'))};
+loadPreset();
+
+/* ---------- reliability simulator ---------- */
+let S,timer=null;
+function aInit(){
+  S={ready:Array.from({length:12},(_,i)=>({id:i+1,re:false})),c:[{alive:true,speed:1,inf:[],left:0},{alive:true,speed:3,inf:[],left:0}],acked:0,lost:0,rr:0};
+  aRender()}
+function aTick(){
+  const auto=$('#ackMode').value==='auto',pf=auto?1e9:+$('#pf').value;
+  // 처리
+  S.c.forEach(c=>{
+    if(!c.alive||!c.inf.length)return;
+    c.left--;
+    if(c.left<=0){const m=c.inf.shift();S.acked++;c.left=c.inf.length?c.speed:0}});
+  // 전달 (라운드로빈)
+  let moved=true;
+  while(S.ready.length&&moved){moved=false;
+    for(let n=0;n<S.c.length&&S.ready.length;n++){
+      const c=S.c[(S.rr+n)%S.c.length];
+      if(!c.alive)continue;
+      const cap=auto?1e9:pf-c.inf.length;
+      if(cap>0){const m=S.ready.shift();if(!c.inf.length)c.left=c.speed;c.inf.push(m);moved=true;S.rr=(S.rr+n+1)%S.c.length;break}
+    }}
+  aRender();
+  if(!S.ready.length&&!S.c.some(c=>c.inf.length)){aPause();$('#aNote').textContent='모든 메시지가 처리되었습니다.'}}
+function aKill(i){
+  const c=S.c[i];if(!c.alive)return;c.alive=false;
+  const n=c.inf.length;
+  if($('#ackMode').value==='manual'){S.ready=c.inf.map(m=>({...m,re:true})).concat(S.ready);$('#aNote').textContent='Consumer '+(i+1)+' 사망 → unacked '+n+'건이 ready로 복귀(requeue, redelivered=true).'}
+  else{S.lost+=n;$('#aNote').textContent='Consumer '+(i+1)+' 사망 → auto-ack라 처리 중이던 '+n+'건이 영구 유실.'}
+  c.inf=[];aRender()}
+function aRevive(i){S.c[i].alive=true;aRender()}
+function chip(m,dim){return '<span class="chip'+(m.re?' re':'')+'"'+(dim?' style="opacity:.55"':'')+'>#'+m.id+'</span>'}
+function aRender(){
+  $('#sReady').textContent=S.ready.length;
+  $('#sUn').textContent=S.c.reduce((a,c)=>a+c.inf.length,0);
+  $('#sAck').textContent=S.acked;$('#sLost').textContent=S.lost;
+  $('#aQueue').innerHTML='<div class="chips">'+(S.ready.map(chip).join('')||'<span class="muted">비어 있음</span>')+'</div>';
+  S.c.forEach((c,i)=>{const el=$('#aC'+(i+1));el.className='cons'+(c.alive?'':' dead');
+    el.innerHTML=(c.alive?'<div class="chips">'+(c.inf.map((m,j)=>chip(m,j>0)).join('')||'<span class="muted">대기 중</span>')+'</div><div class="lbl">'+(c.inf.length?'맨 앞 1건 처리 중 · 나머지는 prefetch 버퍼':'')+'</div>':'💀 죽음 <button class="btn" onclick="aRevive('+i+')">♻ 복구</button>');
+    $('#k'+(i+1)).disabled=!c.alive})}
+function aStart(){if(timer)return;timer=setInterval(aTick,650)}
+function aPause(){clearInterval(timer);timer=null}
+$('#aStart').onclick=aStart;$('#aPause').onclick=aPause;
+$('#aReset').onclick=()=>{aPause();$('#aNote').textContent='';aInit()};
+$('#k1').onclick=()=>aKill(0);$('#k2').onclick=()=>aKill(1);
+$('#pf').oninput=()=>{$('#pfv').textContent=$('#pf').value};
+$('#ackMode').onchange=()=>{$('#pf').disabled=$('#ackMode').value==='auto';$('#aReset').click()};
+aInit();
+
+/* ---------- patterns ---------- */
+const PAT=[
+ ['Work Queue',`<b>하나의 큐 + 여러 Worker</b>가 작업을 나눠 처리(competing consumers). 무거운 작업을 분산할 때.<ul><li>Exchange: 기본(default) exchange 사용 가능</li><li>필수: durable queue, persistent 메시지, manual ack, <code>prefetch=1</code>(작업 길이가 불균등할 때)</li><li>예: 이미지 리사이즈, PDF 생성, 이메일 발송</li></ul>
+ <pre style="border-radius:8px">Producer → [task_queue] → Worker1
+                      ↘ Worker2   (각 메시지는 한 Worker에게만)</pre>`],
+ ['Pub/Sub (fanout)',`<b>같은 메시지를 여러 구독자 모두</b>에게. 구독자마다 <u>자기 큐</u>를 가집니다(보통 임시 exclusive 큐).<ul><li>Exchange: <code>fanout</code></li><li>예: 캐시 무효화 알림, 실시간 알림 브로드캐스트, 로그 전체 수집</li></ul>
+ <pre style="border-radius:8px">Producer → (fanout) ─┬→ [q.search-index]
+                      ├→ [q.email]
+                      └→ [q.analytics]</pre>`],
+ ['Routing (direct)',`<b>key로 선택적 구독</b>. 같은 key를 여러 큐에 바인딩하면 해당 key는 복제됩니다.<ul><li>Exchange: <code>direct</code></li><li>예: severity별(error→알림 큐, 전부→파일 큐), 테넌트별 분배</li></ul>`],
+ ['Topic',`<b>패턴 기반 라우팅</b>. routing key를 <code>도메인.대상.이벤트</code> 같이 계층적으로 설계합니다.<ul><li><code>order.*.created</code> / <code>order.#</code> / <code>#.failed</code></li><li>이벤트 기반 마이크로서비스의 사실상 표준 선택. 서비스마다 자기 큐를 만들고 관심 있는 패턴만 바인딩.</li></ul>
+ <pre style="border-radius:8px">order.eu.created   → billing(order.*.created), audit(#)
+order.us.cancelled → audit(#), shipping(order.*.cancelled)</pre>`],
+ ['RPC',`<b>요청/응답</b>. 요청 메시지에 <code>reply_to</code>(응답 큐)와 <code>correlation_id</code>를 넣고, 서버가 그 큐로 응답합니다.<ul><li>클라이언트는 correlation_id로 응답을 요청과 매칭 (최근엔 <i>Direct Reply-to</i> 가상 큐 <code>amq.rabbitmq.reply-to</code> 사용)</li><li>주의: 동기 호출이 필요하면 HTTP/gRPC가 더 단순할 수 있음. 타임아웃·서버 부재 처리 필수.</li></ul>`],
+ ['Dead Letter / Retry',`<b>실패 메시지 처리 경로</b>. 큐에 <code>x-dead-letter-exchange</code>를 설정하면 ① nack(requeue=false) ② TTL 만료 ③ 큐 길이 초과 시 메시지가 DLX로 이동합니다.<ul><li><b>지연 재시도</b>: 실패 → retry 큐(TTL 10s, DLX=원래 exchange) → 시간이 지나 원래 큐로 복귀. 횟수는 <code>x-death</code> 헤더로 확인.</li><li>한도 초과 → parking-lot 큐에 보관 후 수동 분석.</li></ul>`]
+];
+(function(){const tabs=$('#patTabs');
+  tabs.style.borderRadius='10px 10px 0 0';
+  PAT.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{$$('#patTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#patBody').innerHTML=p[1]};tabs.appendChild(b);if(!i)b.click()})})();
+
+/* ---------- code samples ---------- */
+const CODE={
+docker:`# 관리 UI 포함 이미지 실행
+docker run -d --name rabbit \\
+  -p 5672:5672 -p 15672:15672 \\
+  -e RABBITMQ_DEFAULT_USER=study -e RABBITMQ_DEFAULT_PASS=change-me \\
+  rabbitmq:4-management
+
+# 관리 UI: http://localhost:15672`,
+compose:`services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: study
+      RABBITMQ_DEFAULT_PASS: change-me
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+volumes:
+  rabbit-data:`,
+py_pub:`# pip install pika
+import pika
+
+params = pika.ConnectionParameters('localhost',
+            credentials=pika.PlainCredentials('study', 'change-me'))
+conn = pika.BlockingConnection(params)
+ch = conn.channel()
+
+ch.queue_declare(queue='task_queue', durable=True,
+                 arguments={'x-queue-type': 'quorum'})
+ch.confirm_delivery()                       # publisher confirms 켜기
+
+try:
+    ch.basic_publish(
+        exchange='',                        # default exchange
+        routing_key='task_queue',           # = 큐 이름
+        body=b'resize image 42',
+        properties=pika.BasicProperties(
+            delivery_mode=pika.DeliveryMode.Persistent,  # 디스크에 저장
+            message_id='job-42'),
+        mandatory=True)                     # 라우팅 실패 시 예외
+    print('broker가 수신 확인함')
+except pika.exceptions.UnroutableError:
+    print('어느 큐에도 도달하지 못함')
+conn.close()`,
+py_con:`import pika, time
+
+conn = pika.BlockingConnection(pika.ConnectionParameters('localhost',
+            credentials=pika.PlainCredentials('study', 'change-me')))
+ch = conn.channel()
+ch.queue_declare(queue='task_queue', durable=True,
+                 arguments={'x-queue-type': 'quorum'})
+ch.basic_qos(prefetch_count=1)              # 공정 분배 + 메모리 보호
+
+def on_message(ch, method, props, body):
+    try:
+        print('처리 중:', body.decode())
+        time.sleep(2)                       # 실제 작업
+        ch.basic_ack(delivery_tag=method.delivery_tag)
+    except Exception:
+        # 재시도 무한 루프 방지: requeue=False -> DLX로
+        ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
+
+ch.basic_consume(queue='task_queue', on_message_callback=on_message)  # auto_ack 기본 False
+print('대기 중... Ctrl+C로 종료')
+ch.start_consuming()`,
+node:`// npm i amqplib
+const amqp = require('amqplib');
+
+(async () => {
+  const conn = await amqp.connect('amqp://study:change-me@localhost');
+  const ch = await conn.createConfirmChannel();      // confirms 지원 채널
+
+  await ch.assertExchange('events', 'topic', { durable: true });
+  const q = await ch.assertQueue('billing.orders', {
+    durable: true, arguments: { 'x-queue-type': 'quorum' } });
+  await ch.bindQueue(q.queue, 'events', 'order.*.created');
+
+  // 발행
+  ch.publish('events', 'order.eu.created',
+    Buffer.from(JSON.stringify({ id: 1 })),
+    { persistent: true, messageId: 'o-1' },
+    (err) => console.log(err ? 'nack' : 'confirmed'));
+
+  // 소비
+  await ch.prefetch(10);
+  await ch.consume(q.queue, (msg) => {
+    if (!msg) return;
+    try {
+      console.log(msg.fields.routingKey, msg.content.toString());
+      ch.ack(msg);
+    } catch (e) {
+      ch.nack(msg, false, false);   // requeue=false
+    }
+  });
+})();`,
+spring:`// build.gradle: implementation 'org.springframework.boot:spring-boot-starter-amqp'
+// application.yml
+// spring.rabbitmq: { host: localhost, username: study, password: change-me,
+//   publisher-confirm-type: correlated, publisher-returns: true,
+//   listener.simple: { acknowledge-mode: auto, prefetch: 10 } }
+
+@Configuration
+class RabbitConfig {
+  @Bean TopicExchange events() { return new TopicExchange("events", true, false); }
+  @Bean Queue billingQueue() {
+    return QueueBuilder.durable("billing.orders").quorum()
+        .deadLetterExchange("events.dlx").build();
+  }
+  @Bean Binding binding(Queue billingQueue, TopicExchange events) {
+    return BindingBuilder.bind(billingQueue).to(events).with("order.*.created");
+  }
+  @Bean Jackson2JsonMessageConverter converter() { return new Jackson2JsonMessageConverter(); }
+}
+
+@Service
+class OrderPublisher {
+  private final RabbitTemplate rt;
+  OrderPublisher(RabbitTemplate rt) { this.rt = rt; }
+  void created(OrderEvent e) { rt.convertAndSend("events", "order.eu.created", e); }
+}
+
+@Component
+class BillingListener {
+  // 예외가 나면 (container 설정에 따라) nack/requeue. 재시도 한도/DLQ 정책 필수.
+  @RabbitListener(queues = "billing.orders")
+  void handle(OrderEvent e) { /* 멱등하게 처리 */ }
+}`,
+py_dlx:`import pika
+conn = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
+ch = conn.channel()
+
+# 1) 실패 메시지를 받을 DLX + 보관 큐
+ch.exchange_declare('events.dlx', 'fanout', durable=True)
+ch.queue_declare('events.dead', durable=True)
+ch.queue_bind('events.dead', 'events.dlx')
+
+# 2) 본 Exchange / Queue (DLX, TTL 설정)
+ch.exchange_declare('events', 'topic', durable=True)
+ch.queue_declare('billing.orders', durable=True, arguments={
+    'x-queue-type': 'quorum',
+    'x-dead-letter-exchange': 'events.dlx',
+    'x-delivery-limit': 5,          # quorum 전용: 재전달 5회 초과 시 dead-letter
+})
+ch.queue_bind('billing.orders', 'events', 'order.*.created')
+ch.queue_bind('billing.orders', 'events', 'order.#.failed')`,
+ctl:`rabbitmqctl status
+rabbitmqctl list_queues name type messages_ready messages_unacknowledged consumers
+rabbitmqctl list_exchanges name type
+rabbitmqctl list_bindings
+rabbitmqctl list_connections name state channels
+
+# 사용자 / vhost / 권한
+rabbitmqctl add_vhost shop
+rabbitmqctl add_user app 'S3cret!'
+rabbitmqctl set_permissions -p shop app ".*" ".*" ".*"   # configure write read
+rabbitmqctl delete_user guest
+
+# 큐 정리 (주의: 메시지 삭제)
+rabbitmqctl purge_queue task_queue
+
+# 진단
+rabbitmq-diagnostics check_running
+rabbitmq-diagnostics alarms`,
+admin:`# 관리 플러그인 활성화
+rabbitmq-plugins enable rabbitmq_management
+
+# rabbitmqadmin (v2)
+rabbitmqadmin declare queue --name demo --type quorum --durable true
+rabbitmqadmin declare exchange --name events --type topic
+rabbitmqadmin declare binding --source events --destination demo --routing-key "order.#"
+rabbitmqadmin publish message --exchange events --routing-key order.eu.created --payload '{"id":1}'
+rabbitmqadmin list queues`,
+http:`# 관리 HTTP API (기본 15672)
+curl -u study:change-me http://localhost:15672/api/overview
+curl -u study:change-me http://localhost:15672/api/queues/%2F        # vhost "/" = %2F
+curl -u study:change-me http://localhost:15672/api/queues/%2F/task_queue
+
+# Prometheus 메트릭 (rabbitmq_prometheus 플러그인, 기본 15692)
+curl http://localhost:15692/metrics`
+};
+$$('.codebox').forEach(box=>{
+  const items=JSON.parse(box.dataset.tabs);
+  const tabs=document.createElement('div');tabs.className='tabs';
+  const pre=document.createElement('pre'),code=document.createElement('code');pre.appendChild(code);
+  function show(k,btn){[...tabs.children].forEach(b=>b.classList.remove('on'));btn.classList.add('on');code.textContent=CODE[k];box.dataset.cur=k}
+  items.forEach(([label,k],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>show(k,b);tabs.appendChild(b);if(!i)setTimeout(()=>b.click(),0)});
+  const cp=document.createElement('button');cp.className='cp';cp.textContent='📋 복사';
+  cp.onclick=()=>{const t=code.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{cp.textContent='✅ 복사됨';setTimeout(()=>cp.textContent='📋 복사',1200)})};
+  tabs.appendChild(cp);box.appendChild(tabs);box.appendChild(pre)});
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:'Producer가 메시지를 발행하는 대상은?',o:['Queue','Exchange','Consumer','Channel'],a:1,e:'Producer는 Exchange에 발행하고, Exchange가 binding 규칙으로 큐를 고릅니다. (default exchange를 쓰면 큐에 직접 보내는 것처럼 보임)'},
+ {q:'routing key "app.db.error" 와 매칭되지 않는 topic binding은?',o:['app.#','#.error','app.*.error','*.error'],a:3,e:'<code>*</code>는 단어 정확히 1개입니다. "*.error"는 "x.error"만 매칭하고 3단어인 "app.db.error"와는 맞지 않습니다.'},
+ {q:'auto-ack 모드에서 소비자가 메시지 처리 도중 죽으면?',o:['자동으로 큐에 복귀','DLX로 이동','메시지가 유실될 수 있음','브로커가 재시작됨'],a:2,e:'auto-ack는 전달 즉시 삭제로 취급합니다. 신뢰성이 필요하면 manual ack를 쓰세요.'},
+ {q:'라우팅 결과 일치하는 큐가 하나도 없을 때 기본 동작은?',o:['예외 발생','메시지가 조용히 버려짐','default 큐에 저장','발행이 블로킹됨'],a:1,e:'기본은 drop입니다. mandatory 플래그+return 핸들러 또는 alternate exchange로 감지/우회할 수 있습니다.'},
+ {q:'작업 시간이 들쭉날쭉한 Work Queue에서 공정 분배를 위해 설정할 것은?',o:['prefetch=1 (필요 시 작은 값)','auto-ack 켜기','fanout exchange','큐 TTL'],a:0,e:'prefetch를 작게 두면 바쁜 소비자에게 더 보내지 않고 한가한 소비자에게 분배됩니다.'}
+];
+$('#quizBox').innerHTML=QUIZ.map((q,i)=>'<div class="card q" data-i="'+i+'"><b>Q'+(i+1)+'. '+q.q+'</b>'+q.o.map((o,j)=>'<button class="btn opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<div class="ex">'+q.e+'</div></div>').join('');
+$$('.q .opt').forEach(b=>b.onclick=()=>{
+  const card=b.closest('.q'),q=QUIZ[+card.dataset.i],j=+b.dataset.j;
+  [...card.querySelectorAll('.opt')].forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right')});
+  if(j!==q.a)b.classList.add('wrong');card.querySelector('.ex').style.display='block'});
+</script>
+</body>
+</html>
