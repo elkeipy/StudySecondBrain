@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apache ZooKeeper 개념과 사용법 · Study Second Brain</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bd:#e3e5e8;--ac:#b45309;--ac2:#0e7490;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#14171c;--codefg:#e6e6e6;--hl:#fff7ea}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1d2026;--bd:#31353d;--ac:#f59e0b;--ac2:#22d3ee;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--code:#0c0e11;--hl:#2a2316}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--ac2)}
+header.top{padding:28px 20px 12px;max-width:1080px;margin:0 auto}
+header.top .back{font-size:14px;text-decoration:none}
+h1{margin:6px 0 4px;font-size:32px}
+.lead{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:6px}
+nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--fg);font-size:14px;border:1px solid transparent}
+nav a:hover,nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1080px;margin:0 auto;padding:8px 20px 60px}
+section{margin:44px 0}
+h2{font-size:24px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
+h3{font-size:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hl);color:var(--ac);border:1px solid var(--ac);margin-right:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--hl);padding:1px 6px;border-radius:5px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:14px 16px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+pre.out{border-radius:10px;border-left:4px solid var(--ok);margin-top:8px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--code);border-radius:10px 10px 0 0;padding:6px 6px 0}
+.tabs button{border:0;background:transparent;color:#9aa0aa;padding:7px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-size:13px}
+.tabs button.on{background:#262a31;color:#fff}
+.tabs .cp{margin-left:auto;color:#fbbf24}
+.codebox{margin:10px 0}
+button.btn,select,input[type=text]{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--ac)}
+button.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.btn.danger{color:var(--bad)}
+button.btn.sm{font-size:12px;padding:3px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.muted{color:var(--mut);font-size:14px}
+.note{border-left:4px solid var(--ac2);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px}
+.note.warn{border-color:var(--warn)}
+/* znode playground */
+.play{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px}
+@media(max-width:820px){.play{grid-template-columns:1fr}}
+.tree{font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;min-height:260px;overflow:auto}
+.tree .n{cursor:pointer;padding:1px 4px;border-radius:5px;white-space:nowrap}
+.tree .n:hover,.tree .n.sel{background:var(--hl)}
+.tree .n.flash{animation:fl 1s}
+@keyframes fl{0%{background:rgba(22,163,74,.35)}100%{background:transparent}}
+.tag{font-size:10px;padding:0 5px;border-radius:4px;margin-left:4px;color:#fff;vertical-align:1px}
+.tag.e{background:#db2777}.tag.s{background:#7c3aed}.tag.w{background:#0891b2}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:820px){.terms{grid-template-columns:1fr}}
+.term{background:var(--code);color:var(--codefg);border-radius:10px;padding:8px 10px;font:12.5px/1.5 ui-monospace,Consolas,monospace;display:flex;flex-direction:column;height:300px}
+.term .hd{display:flex;justify-content:space-between;align-items:center;color:#9aa0aa;font-size:12px;margin-bottom:4px;gap:6px}
+.term .hd .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:5px}
+.term.off .hd .dot{background:#f87171}
+.term .out{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.term .inp{display:flex;gap:4px;align-items:center;border-top:1px solid #333;padding-top:4px}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none}
+.term .w{color:#22d3ee}.term .er{color:#f87171}.term .ok{color:#4ade80}.term .pr{color:#fbbf24}
+.chipcmd{font:12px ui-monospace,Consolas,monospace;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+.chipcmd:hover{border-color:var(--ac)}
+#statBox{font:12px/1.5 ui-monospace,Consolas,monospace;margin-top:8px;white-space:pre-wrap}
+/* ensemble */
+.ens{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.srv{width:150px;border:2px solid var(--bd);border-radius:12px;padding:10px;text-align:center;background:var(--card);transition:.2s;position:relative}
+.srv.leader{border-color:var(--ac);box-shadow:0 0 0 3px var(--hl)}
+.srv.dead{opacity:.45;border-style:dashed;border-color:var(--bad)}
+.srv.pulse{animation:pl .7s}
+@keyframes pl{0%{transform:scale(1)}40%{transform:scale(1.06);border-color:var(--ok)}100%{transform:scale(1)}}
+.srv b{display:block;font-size:15px}
+.srv .role{font-size:12px;color:var(--mut)}
+.srv .zx{font:12px ui-monospace,Consolas,monospace;margin:4px 0}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{flex:1;min-width:120px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px}
+.stat b{display:block;font-size:22px}
+.log{max-height:170px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:8px;padding:8px 12px;margin-top:8px}
+/* election recipe */
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;min-height:70px}
+.cl{border:2px solid var(--bd);border-radius:10px;padding:6px 10px;background:var(--card);font-size:13px;text-align:center;min-width:120px;transition:.2s}
+.cl.lead{border-color:var(--ac);background:var(--hl)}
+.cl.notified{animation:nt 1.2s}
+@keyframes nt{0%{box-shadow:0 0 0 0 rgba(8,145,178,.8)}50%{box-shadow:0 0 0 8px rgba(8,145,178,.3)}100%{box-shadow:none}}
+.cl code{font-size:11px}
+.cl .who{font-weight:700}
+.arr{color:var(--mut);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;padding:7px 14px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;font-size:14px}
+.seg button.on{background:var(--ac);color:#fff}
+input[type=range]{vertical-align:middle}
+.qbar{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}
+.qbar span{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:var(--ok)}
+.qbar span.f{background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hl)}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.q{margin:12px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:4px 0;cursor:pointer}
+.q .opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.q .opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.q .ex{display:none;margin-top:6px;font-size:14px;color:var(--mut)}
+.check label{display:block;padding:6px 4px;border-bottom:1px dashed var(--bd);cursor:pointer}
+.check input{margin-right:8px}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:.3s}
+footer{max-width:1080px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../index.html">← 목차</a>
+  <h1>🦓 Apache ZooKeeper</h1>
+  <p class="lead">분산 시스템의 "공용 게시판 + 심판". 설정·리더 선출·분산 락·서비스 디스커버리를 위한 <b>분산 코디네이션 서비스(distributed coordination service)</b>. 데이터 모델 → 앙상블/ZAB → 레시피 → 실전 코드까지.</p>
+</header>
+<nav><div class="in" id="nav">
+  <a href="#concept">개념</a><a href="#why">왜 필요한가</a><a href="#model">데이터 모델</a><a href="#play">zkCli 플레이그라운드</a><a href="#ensemble">앙상블·ZAB 시뮬레이터</a><a href="#recipe">리더 선출 레시피</a><a href="#code">사용법</a><a href="#ops">운영</a><a href="#pitfall">함정/Best practice</a><a href="#compare">비교</a><a href="#summary">요약·체크리스트</a><a href="#quiz">퀴즈</a>
+</div></nav>
+<main>
+
+<section id="concept">
+  <h2>1. 개념: ZooKeeper란?</h2>
+  <p><b>Apache ZooKeeper</b>는 Yahoo!에서 시작된 오픈소스 <b>분산 코디네이션 서비스</b>입니다. 여러 서버(앙상블, ensemble)가 <b>파일 시스템처럼 생긴 작은 트리형 데이터(znode)</b>를 복제해 들고 있고, 클라이언트는 여기에 값을 쓰고 읽고 <b>변경 알림(watch)</b>을 받습니다. 큰 데이터를 저장하는 DB가 아니라, 분산 시스템의 노드들이 <b>합의가 필요한 작은 정보</b>(누가 리더인가, 누가 살아있나, 설정값은 무엇인가)를 맞추는 데 씁니다.</p>
+  <div class="grid">
+    <div class="card"><span class="pill">데이터</span><b>계층형 znode 트리</b><p class="muted"><code>/app/config</code> 같은 경로에 작은 데이터(기본 최대 약 1MB, 보통 수 KB 이하)를 저장. 전체가 <b>메모리</b>에 올라가 있어 읽기가 빠릅니다.</p></div>
+    <div class="card"><span class="pill">일관성</span><b>ZAB 합의로 순서 보장</b><p class="muted">모든 쓰기는 리더를 거쳐 <b>과반수(quorum)</b> 동의 후 반영. 모든 서버가 같은 순서로 변경을 적용합니다.</p></div>
+    <div class="card"><span class="pill">생존 감지</span><b>세션 + ephemeral 노드</b><p class="muted">클라이언트 세션이 끊기면(만료) 그 세션이 만든 ephemeral 노드가 자동 삭제 → "죽은 노드" 감지.</p></div>
+    <div class="card"><span class="pill">알림</span><b>Watch</b><p class="muted">노드가 바뀌면 클라이언트에 이벤트를 푸시. 폴링 없이 변경에 반응합니다 (기본은 1회성).</p></div>
+  </div>
+  <div class="note">한 줄 요약: <b>ZooKeeper = 작은 트리형 데이터 + 강한 순서 보장 + 세션 기반 생존 감지 + 변경 알림</b>. 이 네 가지 원시 기능(primitive)으로 락·리더 선출·설정 관리 같은 "레시피"를 만듭니다.</div>
+  <div class="note warn">Kafka는 <b>4.0부터 ZooKeeper를 쓰지 않고 KRaft</b>로 메타데이터를 관리합니다 (<a href="../../messaging/kafka/index.html">Kafka 페이지</a> 참고). 하지만 Hadoop HDFS/YARN HA, HBase, Solr(SolrCloud), Apache Curator 기반 애플리케이션 등에서 여전히 널리 쓰입니다.</div>
+</section>
+
+<section id="why">
+  <h2>2. 왜 필요한가</h2>
+  <p>분산 시스템에서 "누가 리더인가?" 같은 질문은 생각보다 어렵습니다. 네트워크는 끊기고, 메시지는 늦게 오고, 서버는 멈췄다 살아납니다. 각 애플리케이션이 이걸 직접 구현하면 <b>스플릿 브레인(split brain)</b>, 경쟁 조건, 데드락 버그가 생기기 쉽습니다.</p>
+  <div class="grid">
+    <div class="card"><b>🧭 설정 관리</b><p class="muted">수백 대 서버가 <code>/app/config</code>를 watch → 값이 바뀌면 즉시 반영.</p></div>
+    <div class="card"><b>👑 리더 선출</b><p class="muted">ephemeral sequential 노드 중 번호가 가장 작은 쪽이 리더. 리더가 죽으면 다음 번호가 승계.</p></div>
+    <div class="card"><b>🔒 분산 락</b><p class="muted">여러 프로세스가 같은 자원을 동시에 건드리지 않도록 순번표 방식으로 락 획득.</p></div>
+    <div class="card"><b>📇 서비스 디스커버리 / 멤버십</b><p class="muted"><code>/services/api/</code> 아래 살아있는 인스턴스가 ephemeral 노드로 등록됨.</p></div>
+  </div>
+</section>
+
+<section id="model">
+  <h2>3. 데이터 모델: znode · 세션 · watch</h2>
+  <h3>znode 종류</h3>
+  <div class="tblwrap"><table>
+    <tr><th>종류</th><th>zkCli 플래그</th><th>수명</th><th>대표 용도</th></tr>
+    <tr><td>Persistent</td><td>(없음)</td><td>명시적으로 delete할 때까지</td><td>설정, 구조용 부모 노드</td></tr>
+    <tr><td>Ephemeral</td><td><code>-e</code></td><td>만든 <b>세션이 끝나면 자동 삭제</b>. 자식을 가질 수 없음</td><td>살아있음 표시, 멤버십, 락</td></tr>
+    <tr><td>Sequential</td><td><code>-s</code></td><td>이름 뒤에 부모 기준 단조 증가 10자리 번호가 붙음 (<code>task-0000000007</code>)</td><td>큐, 순번표</td></tr>
+    <tr><td>Ephemeral + Sequential</td><td><code>-e -s</code></td><td>세션 종료 시 삭제 + 순번</td><td><b>리더 선출, 분산 락</b>의 핵심</td></tr>
+    <tr><td>Container (3.5.3+)</td><td><code>-c</code></td><td>마지막 자식이 지워지면 서버가 나중에 자동 삭제</td><td>락/선출용 부모 노드 정리</td></tr>
+    <tr><td>TTL (3.5.3+)</td><td><code>-t ttl</code></td><td>자식 없이 TTL 동안 수정이 없으면 삭제 (<code>zookeeper.extendedTypesEnabled=true</code> 필요)</td><td>임시 마커</td></tr>
+  </table></div>
+  <h3>보장(Guarantees)</h3>
+  <ul>
+    <li><b>Sequential Consistency</b>: 한 클라이언트의 업데이트는 보낸 순서대로 적용</li>
+    <li><b>Atomicity</b>: 업데이트는 전부 성공하거나 전부 실패 (부분 반영 없음)</li>
+    <li><b>Single System Image</b>: 어느 서버에 붙어도 같은 뷰 (재접속 시 더 과거로 돌아가지 않음)</li>
+    <li><b>Reliability</b>: 반영된 업데이트는 덮어쓰기 전까지 유지</li>
+    <li><b>Timeliness</b>: 클라이언트 뷰는 일정 시간 안에 최신이 됨. 단, <b>읽기는 접속한 서버의 로컬 데이터</b>라 약간 뒤처질 수 있음 → 최신이 꼭 필요하면 읽기 전에 <code>sync()</code></li>
+  </ul>
+  <h3>Watch의 특징</h3>
+  <ul>
+    <li>기본 watch는 <b>1회성(one-time trigger)</b>: 한 번 발동하면 다시 등록해야 함. 재등록 사이의 변경은 놓칠 수 있으니 이벤트 후 <b>현재 값을 다시 읽으며 재등록</b>하는 패턴을 씀</li>
+    <li>3.6부터 <b>persistent / persistent recursive watch</b>(<code>addWatch</code>)로 지속 감시 가능</li>
+    <li>이벤트에는 "무엇이 바뀌었는지"만 있고 새 값은 없음 → 다시 <code>get</code>해야 함</li>
+  </ul>
+</section>
+
+<section id="play">
+  <h2>4. zkCli 플레이그라운드 (클라이언트 2개)</h2>
+  <p class="muted">실제 <code>zkCli.sh</code> 명령을 흉내 낸 시뮬레이터입니다. Client A에서 ephemeral 노드를 만들고 watch를 건 뒤, Client B에서 바꾸거나 A의 세션을 끊어 보세요. 왼쪽 트리 노드를 클릭하면 stat을 볼 수 있습니다.</p>
+  <div class="row">
+    <span class="muted">빠른 실행 →</span>
+    <button class="chipcmd" data-c="A|create /app &quot;v1&quot;">A: create /app "v1"</button>
+    <button class="chipcmd" data-c="B|get -w /app">B: get -w /app</button>
+    <button class="chipcmd" data-c="A|set /app &quot;v2&quot;">A: set /app "v2"</button>
+    <button class="chipcmd" data-c="A|create -e /app/alive-a &quot;&quot;">A: create -e /app/alive-a</button>
+    <button class="chipcmd" data-c="B|ls -w /app">B: ls -w /app</button>
+    <button class="chipcmd" data-c="A|close">A: close (세션 종료)</button>
+    <button class="chipcmd" data-c="B|create -s /app/task- &quot;job&quot;">B: create -s /app/task-</button>
+  </div>
+  <div class="play">
+    <div>
+      <div class="tree" id="tree"></div>
+      <div class="card" id="statBox" style="padding:10px">노드를 클릭하면 stat 표시</div>
+    </div>
+    <div class="terms" id="terms"></div>
+  </div>
+  <p class="muted">지원 명령: <code>help</code> <code>ls [-w] path</code> <code>create [-e] [-s] path [data]</code> <code>get [-w] path</code> <code>stat [-w] path</code> <code>set path data</code> <code>delete path</code> <code>deleteall path</code> <code>close</code> <code>connect</code> — ↑/↓로 이전 명령</p>
+</section>
+
+<section id="ensemble">
+  <h2>5. 앙상블 · ZAB 시뮬레이터</h2>
+  <p>ZooKeeper 서버 묶음을 <b>앙상블(ensemble)</b>이라 합니다. 서버 하나가 <b>리더(leader)</b>, 나머지는 <b>팔로워(follower)</b>입니다. 쓰기는 항상 리더가 <b>ZAB(ZooKeeper Atomic Broadcast)</b>로 처리합니다: ① 리더가 트랜잭션에 <b>zxid</b>를 붙여 제안(PROPOSAL) → ② 팔로워가 디스크 기록 후 ACK → ③ <b>과반수</b> ACK가 모이면 COMMIT. 리더가 죽으면 살아있는 서버끼리 선거를 해 <b>가장 최신 zxid를 가진 서버</b>(같으면 myid가 큰 서버)가 새 리더가 됩니다.</p>
+  <div class="card">
+    <div class="row">
+      <label>앙상블 크기 <select id="eSize"><option>3</option><option>4</option><option selected>5</option><option>7</option></select></label>
+      <button class="btn pri" id="eWrite">쓰기 요청 (setData)</button>
+      <button class="btn" id="eRead">읽기 요청</button>
+      <button class="btn danger" id="eReset">초기화</button>
+    </div>
+    <div class="ens" id="ens"></div>
+    <div class="stat">
+      <div><b id="eAlive">-</b>살아있는 서버</div>
+      <div><b id="eQuorum">-</b>필요 과반수</div>
+      <div><b id="eState">-</b>상태</div>
+      <div><b id="eEpoch">-</b>현재 epoch</div>
+    </div>
+    <div class="log" id="eLog"></div>
+  </div>
+  <h3>과반수(quorum) 계산기</h3>
+  <div class="card">
+    <label>서버 수 N = <input type="range" id="qN" min="1" max="9" value="5"> <b id="qNv">5</b></label>
+    <div class="qbar" id="qBar"></div>
+    <div id="qText"></div>
+  </div>
+  <div class="note">zxid는 64비트: <b>상위 32비트 = epoch</b>(리더가 바뀔 때마다 증가), <b>하위 32비트 = 카운터</b>. 그래서 새 리더 시대의 트랜잭션은 항상 이전 리더의 것보다 큽니다. 이전 리더가 늦게 살아나 옛 epoch로 제안해도 무시됩니다.</div>
+</section>
+
+<section id="recipe">
+  <h2>6. 레시피: 리더 선출 / 분산 락 (herd effect 비교)</h2>
+  <p>각 참가자가 <code>/election/n_</code>에 <b>ephemeral sequential</b> 노드를 만듭니다. <b>번호가 가장 작은 노드 = 리더(락 소유자)</b>. 나머지는 기다리는데, <b>무엇을 watch하느냐</b>가 중요합니다.</p>
+  <div class="card">
+    <div class="row">
+      <div class="seg" id="rMode"><button data-m="pred" class="on">✅ 바로 앞 노드만 watch</button><button data-m="herd">❌ 부모 children 전체 watch</button></div>
+    </div>
+    <div class="row">
+      <button class="btn pri" id="rJoin">참가자 추가</button>
+      <button class="btn danger" id="rKillLeader">리더 죽이기 (세션 만료)</button>
+      <button class="btn" id="rReset2">초기화</button>
+    </div>
+    <div class="chain" id="chain"></div>
+    <div class="stat">
+      <div><b id="rNotif">0</b>누적 watch 알림 수</div>
+      <div><b id="rLastNotif">0</b>마지막 변경 때 깨어난 클라이언트</div>
+    </div>
+    <div class="log" id="rLog"></div>
+  </div>
+  <div class="note">부모의 children 전체를 watch하면 노드 하나가 지워질 때마다 <b>모든 대기자가 동시에 깨어나</b> <code>getChildren</code>을 호출합니다 = <b>herd effect(떼거리 효과)</b>. 대기자가 1000명이면 1000개의 요청이 몰립니다. 공식 레시피는 <b>바로 앞 번호 노드만 watch</b>해서 한 명만 깨웁니다. 중간 대기자가 죽어도 그 뒤 한 명만 깨어나 "내가 가장 작은가?"를 다시 확인하고 새 앞 노드를 watch합니다.</div>
+</section>
+
+<section id="code">
+  <h2>7. 실전 사용법</h2>
+  <h3>7-1. 서버 띄우기</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="docker (단일)"><code># Docker 공식 이미지 "zookeeper" (단일 서버, standalone)
+docker run -d --name zk -p 2181:2181 zookeeper:3.9
+
+# zkCli 접속
+docker exec -it zk zkCli.sh -server localhost:2181</code></pre>
+    <pre data-name="docker compose (3대 앙상블)"><code>services:
+  zoo1:
+    image: zookeeper:3.9
+    hostname: zoo1
+    ports: ["2181:2181"]
+    environment:
+      ZOO_MY_ID: 1
+      ZOO_SERVERS: server.1=zoo1:2888:3888;2181 server.2=zoo2:2888:3888;2181 server.3=zoo3:2888:3888;2181
+  zoo2:
+    image: zookeeper:3.9
+    hostname: zoo2
+    ports: ["2182:2181"]
+    environment:
+      ZOO_MY_ID: 2
+      ZOO_SERVERS: server.1=zoo1:2888:3888;2181 server.2=zoo2:2888:3888;2181 server.3=zoo3:2888:3888;2181
+  zoo3:
+    image: zookeeper:3.9
+    hostname: zoo3
+    ports: ["2183:2181"]
+    environment:
+      ZOO_MY_ID: 3
+      ZOO_SERVERS: server.1=zoo1:2888:3888;2181 server.2=zoo2:2888:3888;2181 server.3=zoo3:2888:3888;2181</code></pre>
+    <pre data-name="zoo.cfg (직접 설치)"><code># conf/zoo.cfg
+tickTime=2000          # 기본 시간 단위(ms). 세션 타임아웃은 2~20 tick 범위로 협상됨
+initLimit=10           # 팔로워가 리더와 처음 동기화할 때 허용 tick 수
+syncLimit=5            # 팔로워가 리더에게 뒤처져도 되는 tick 수
+dataDir=/var/lib/zookeeper        # 스냅샷 (+ myid 파일)
+dataLogDir=/var/lib/zookeeper-log # 트랜잭션 로그: 가능하면 별도 디스크!
+clientPort=2181
+autopurge.snapRetainCount=3
+autopurge.purgeInterval=24        # 오래된 스냅샷/로그 자동 정리 (시간)
+4lw.commands.whitelist=srvr,mntr,ruok
+
+# server.&lt;myid&gt;=&lt;host&gt;:&lt;quorum port&gt;:&lt;election port&gt;
+server.1=zoo1:2888:3888
+server.2=zoo2:2888:3888
+server.3=zoo3:2888:3888
+
+# 각 서버의 dataDir/myid 파일에 자기 번호(1, 2, 3)를 한 줄로 기록
+#   echo 1 &gt; /var/lib/zookeeper/myid
+# 실행: bin/zkServer.sh start   상태: bin/zkServer.sh status</code></pre>
+  </div>
+  <h3>7-2. zkCli 기본 명령과 출력</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="zkCli"><code>create /app "v1"
+create -e /app/alive-node1 ""
+create -s /app/task- "job"
+ls /app
+get -s /app
+get -w /app          # watch 등록 (1회성)
+set /app "v2"
+delete /app/task-0000000001
+deleteall /app       # 하위 노드 포함 삭제 (구버전의 rmr)</code></pre>
+  </div>
+  <pre class="out"><code>[zk: localhost:2181(CONNECTED) 0] create -s /app/task- "job"
+Created /app/task-0000000001
+[zk: localhost:2181(CONNECTED) 1] ls /app
+[alive-node1, task-0000000001]
+[zk: localhost:2181(CONNECTED) 2] get -s /app
+v1
+cZxid = 0x2
+ctime = Sat Dec 12 10:00:00 KST 2026
+mZxid = 0x2
+mtime = Sat Dec 12 10:00:00 KST 2026
+pZxid = 0x4
+cversion = 2
+dataVersion = 0
+aclVersion = 0
+ephemeralOwner = 0x0
+dataLength = 2
+numChildren = 2
+
+# 다른 클라이언트가 set /app "v2" 하면, get -w 를 건 쪽에 출력됨 (버전에 따라 형식 약간 다름)
+WATCHER::
+
+WatchedEvent state:SyncConnected type:NodeDataChanged path:/app</code></pre>
+
+  <h3>7-3. 애플리케이션 코드 (레시피는 직접 짜지 말고 라이브러리로)</h3>
+  <div class="codebox" data-tabs>
+    <pre data-name="Java · Curator 락"><code>// org.apache.curator:curator-recipes
+import org.apache.curator.framework.*;
+import org.apache.curator.framework.recipes.locks.InterProcessMutex;
+import org.apache.curator.retry.ExponentialBackoffRetry;
+import java.util.concurrent.TimeUnit;
+
+CuratorFramework client = CuratorFrameworkFactory.newClient(
+    "zoo1:2181,zoo2:2181,zoo3:2181",           // 앙상블 전체를 connect string에
+    new ExponentialBackoffRetry(1000, 3));      // 재시도 정책
+client.start();
+
+InterProcessMutex lock = new InterProcessMutex(client, "/locks/order-42");
+if (lock.acquire(10, TimeUnit.SECONDS)) {      // 내부적으로 ephemeral sequential + 앞 노드 watch
+  try {
+    processOrder(42);
+  } finally {
+    lock.release();
+  }
+} else {
+  System.out.println("락 획득 실패(타임아웃)");
+}</code></pre>
+    <pre data-name="Java · Curator 리더 선출"><code>import org.apache.curator.framework.recipes.leader.LeaderLatch;
+
+LeaderLatch latch = new LeaderLatch(client, "/election/scheduler", "node-1");
+latch.addListener(new LeaderLatchListener() {
+  @Override public void isLeader()  { System.out.println("👑 리더가 됨 → 스케줄러 시작"); }
+  @Override public void notLeader() { System.out.println("리더 상실 → 작업 중단!"); }
+});
+latch.start();
+// ... 종료 시
+latch.close();   // 리더십 반납 (ephemeral 노드 삭제)</code></pre>
+    <pre data-name="Java · 설정 watch"><code>import org.apache.curator.framework.recipes.cache.CuratorCache;
+
+// CuratorCache (Curator 5+): 내부적으로 persistent recursive watch 사용 (ZK 3.6+)
+CuratorCache cache = CuratorCache.build(client, "/app/config");
+cache.listenable().addListener((type, oldData, data) -&gt; {
+  if (data != null)
+    System.out.println(type + " " + data.getPath() + " = " + new String(data.getData()));
+});
+cache.start();</code></pre>
+    <pre data-name="Python · kazoo"><code># pip install kazoo
+from kazoo.client import KazooClient
+
+zk = KazooClient(hosts="zoo1:2181,zoo2:2181,zoo3:2181")
+zk.start()
+
+zk.ensure_path("/app/config")
+zk.set("/app/config", b"timeout=30")
+
+@zk.DataWatch("/app/config")          # 변경될 때마다 호출 (kazoo가 재등록 처리)
+def on_config(data, stat):
+    print("config:", data, "version:", stat.version if stat else None)
+
+# 서비스 등록 (세션이 끊기면 자동 삭제)
+zk.create("/services/api/node-", b"10.0.0.5:8080", ephemeral=True, sequence=True, makepath=True)
+
+# 분산 락
+lock = zk.Lock("/locks/order-42", "worker-1")
+with lock:                             # 블로킹 획득
+    print("락 보유 중, 작업 실행")
+
+# 리더 선출
+def lead():
+    print("👑 리더로 작업 수행")
+zk.Election("/election/scheduler", "node-1").run(lead)   # 리더가 될 때까지 블로킹
+
+zk.stop()</code></pre>
+  </div>
+  <p class="muted">kazoo 실행 결과 예시:</p>
+  <pre class="out"><code>config: b'timeout=30' version: 0
+락 보유 중, 작업 실행
+👑 리더로 작업 수행</code></pre>
+</section>
+
+<section id="ops">
+  <h2>8. 운영</h2>
+  <div class="tblwrap"><table>
+    <tr><th>포트</th><th>용도</th></tr>
+    <tr><td>2181</td><td>클라이언트 접속 (<code>clientPort</code>)</td></tr>
+    <tr><td>2888</td><td>팔로워 ↔ 리더 통신 (quorum)</td></tr>
+    <tr><td>3888</td><td>리더 선출 (election)</td></tr>
+    <tr><td>8080</td><td>AdminServer (HTTP 명령, <code>admin.serverPort</code>로 변경)</td></tr>
+  </table></div>
+  <div class="codebox" data-tabs>
+    <pre data-name="상태 확인"><code># 역할 확인 (leader / follower / standalone)
+bin/zkServer.sh status
+
+# 4-letter words (4lw.commands.whitelist 에 허용돼 있어야 함)
+echo srvr | nc localhost 2181
+echo mntr | nc localhost 2181      # 모니터링 지표 (zk_avg_latency, zk_outstanding_requests ...)
+
+# AdminServer (HTTP)
+curl http://localhost:8080/commands/stat</code></pre>
+  </div>
+  <pre class="out"><code>$ bin/zkServer.sh status
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+Client port found: 2181. Client address: localhost. Client SSL: false.
+Mode: follower</code></pre>
+  <h3>주의할 지표</h3>
+  <ul>
+    <li><code>zk_avg_latency</code> / <code>zk_max_latency</code>: 디스크 fsync가 느리면 급증 (트랜잭션 로그는 전용 디스크 권장)</li>
+    <li><code>zk_outstanding_requests</code>: 처리 대기 요청 수. 계속 쌓이면 과부하</li>
+    <li><code>zk_znode_count</code>, <code>zk_approximate_data_size</code>: 데이터가 메모리에 모두 올라가므로 크기 관리 필요</li>
+    <li>JVM GC pause: 길어지면 세션 만료·리더 재선출을 유발</li>
+  </ul>
+</section>
+
+<section id="pitfall">
+  <h2>9. 흔한 함정 / Best practice</h2>
+  <details><summary>❌ 앙상블을 짝수(2, 4대)로 구성한다</summary><p>과반수는 ⌊N/2⌋+1입니다. 4대는 3대가 필요하므로 3대와 똑같이 <b>1대 장애</b>만 견딥니다. 서버만 늘고 쓰기 지연은 커집니다. <b>3 또는 5대(홀수)</b>로 구성하세요. 2대는 1대만 죽어도 멈춥니다.</p></details>
+  <details><summary>❌ 서버를 많이 넣을수록 좋다고 생각한다</summary><p>쓰기는 과반수 ACK가 필요하므로 서버가 많을수록 쓰기가 느려집니다. 읽기 확장이 필요하면 투표에 참여하지 않는 <b>Observer</b>를 추가하세요.</p></details>
+  <details><summary>❌ ZooKeeper를 일반 데이터 저장소로 쓴다</summary><p>모든 데이터가 메모리에 있고 모든 쓰기가 앙상블 전체에 복제됩니다. 큰 값, 잦은 쓰기, 많은 노드는 성능을 무너뜨립니다. 메타데이터·좌표 정보만 저장하세요 (값은 수 KB 이하).</p></details>
+  <details><summary>❌ 락을 잡았으니 안전하다고 믿는다 (GC pause 함정)</summary><p>프로세스가 GC나 네트워크 단절로 세션 타임아웃보다 오래 멈추면 세션이 만료되어 락(ephemeral 노드)이 사라지고, 다른 프로세스가 락을 얻습니다. 그런데 멈췄던 프로세스는 깨어나서 <b>아직 락을 가졌다고 착각</b>하고 쓰기를 합니다. 해결: 연결 상태 이벤트(SUSPENDED/LOST)에서 작업 중단 + 자원 쪽에서 <b>펜싱 토큰(fencing token)</b>(예: 락 노드의 sequence 번호, zxid)을 검사해 오래된 토큰의 쓰기를 거부.</p></details>
+  <details><summary>❌ watch가 계속 유지된다고 생각한다</summary><p>기본 watch는 1회성입니다. 이벤트를 받은 뒤 재등록하기 전에 일어난 변경은 따로 알림이 오지 않습니다. 이벤트를 받으면 <b>현재 값을 다시 읽으면서 watch를 재등록</b>하세요. 또는 3.6+ persistent watch, Curator의 <code>CuratorCache</code>를 쓰세요.</p></details>
+  <details><summary>❌ 연결 끊김(Disconnected)과 세션 만료(Expired)를 구분하지 않는다</summary><p>Disconnected는 일시적이라 다른 서버로 재접속하면 세션과 ephemeral 노드가 유지됩니다. <b>Expired</b>면 세션이 끝난 것이라 ephemeral 노드·watch가 모두 사라졌으므로 <b>새 세션을 만들고 상태를 처음부터 다시 등록</b>해야 합니다.</p></details>
+  <details><summary>❌ 레시피를 직접 구현한다</summary><p>herd effect, 연결 손실 중 create 결과를 모르는 문제(노드가 만들어졌는지 불명) 등 미묘한 엣지 케이스가 많습니다. Java는 <b>Apache Curator</b>, Python은 <b>kazoo</b>의 검증된 레시피를 쓰세요.</p></details>
+  <details><summary>✅ 운영 Best practice 모음</summary><ul>
+    <li>홀수 3/5대, 서로 다른 랙/가용 영역에 배치</li>
+    <li>트랜잭션 로그(<code>dataLogDir</code>)를 전용 저지연 디스크에, <code>autopurge</code> 활성화</li>
+    <li>JVM 힙 고정, 스왑 비활성화 (스왑은 곧 세션 만료)</li>
+    <li>connect string에 앙상블 전체 주소, 적절한 세션 타임아웃</li>
+    <li>ACL·SASL/TLS로 접근 제어 (기본은 world:anyone 전체 권한)</li>
+  </ul></details>
+</section>
+
+<section id="compare">
+  <h2>10. 비교: 대안 기술</h2>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>ZooKeeper</th><th>etcd</th><th>Consul</th><th>KRaft (Kafka 내장)</th></tr>
+    <tr><td>합의 알고리즘</td><td>ZAB</td><td>Raft</td><td>Raft</td><td>Raft 변형</td></tr>
+    <tr><td>데이터 모델</td><td>계층형 znode 트리</td><td>평평한 key-value (prefix로 범위 조회), MVCC</td><td>key-value + 서비스 카탈로그</td><td>Kafka 메타데이터 로그 전용</td></tr>
+    <tr><td>변경 알림</td><td>watch (1회성 / 3.6+ persistent)</td><td>watch 스트림 (revision 기반, 놓친 이벤트 재수신 가능)</td><td>blocking query</td><td>-</td></tr>
+    <tr><td>생존 감지</td><td>세션 + ephemeral</td><td>lease + TTL</td><td>health check + session</td><td>-</td></tr>
+    <tr><td>API / 언어</td><td>자체 바이너리 프로토콜, Java</td><td>gRPC/HTTP, Go</td><td>HTTP/DNS, Go</td><td>-</td></tr>
+    <tr><td>대표 사용처</td><td>Hadoop, HBase, Solr, (구) Kafka</td><td>Kubernetes</td><td>서비스 메시/디스커버리</td><td>Kafka 4.0+</td></tr>
+  </table></div>
+  <div class="note">선택 가이드: JVM 생태계·기존 Hadoop 계열 → ZooKeeper(+Curator). Kubernetes·Go 기반 신규 시스템 → etcd. 서비스 디스커버리·헬스체크까지 한번에 → Consul. 공통점: 모두 <b>CP</b> 쪽(과반수 없으면 쓰기를 멈춤)입니다.</div>
+</section>
+
+<section id="summary">
+  <h2>11. 요약 · 체크리스트</h2>
+  <div class="grid">
+    <div class="card"><b>📌 5줄 요약</b><ol class="muted" style="padding-left:18px;margin:6px 0">
+      <li>ZooKeeper는 작은 트리형 데이터를 복제·순서화하는 코디네이션 서비스다.</li>
+      <li>쓰기는 리더가 ZAB로 과반수 동의 후 커밋, 읽기는 로컬(필요 시 sync).</li>
+      <li>ephemeral 노드 = 세션 생존 표시, sequential = 순번표.</li>
+      <li>리더 선출/락 = ephemeral sequential + 바로 앞 노드 watch.</li>
+      <li>홀수 3/5대, 작은 데이터, Curator/kazoo 레시피 사용.</li>
+    </ol></div>
+    <div class="card check" id="checklist"><b>✅ 도입·운영 체크리스트</b> <span class="muted" id="chkCnt"></span>
+      <div class="bar"><i id="chkBar"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>12. 퀴즈</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+<footer>
+  작성일: 2026-12-12 · 버전 기준: ZooKeeper 3.9.x (current) / 3.8.x (stable)<br>
+  참고: <a href="https://zookeeper.apache.org/doc/current/zookeeperOver.html">ZooKeeper Overview</a> ·
+  <a href="https://zookeeper.apache.org/doc/current/zookeeperProgrammers.html">Programmer's Guide</a> ·
+  <a href="https://zookeeper.apache.org/doc/current/recipes.html">ZooKeeper Recipes</a> ·
+  <a href="https://zookeeper.apache.org/doc/current/zookeeperAdmin.html">Administrator's Guide</a> ·
+  <a href="https://zookeeper.apache.org/releases.html">Releases</a> ·
+  <a href="https://curator.apache.org/">Apache Curator</a> ·
+  <a href="https://kazoo.readthedocs.io/">kazoo</a> ·
+  <a href="https://hub.docker.com/_/zookeeper">zookeeper Docker image</a>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- nav highlight ---------- */
+const secs=$$('main section');
+addEventListener('scroll',()=>{let cur='';secs.forEach(s=>{if(s.getBoundingClientRect().top<120)cur=s.id});
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))},{passive:true});
+
+/* ================= zkCli playground ================= */
+let Z,zxid,watches,sessions,selPath=null;
+const parentOf=p=>p.lastIndexOf('/')===0?'/':p.slice(0,p.lastIndexOf('/'));
+const hex=n=>'0x'+n.toString(16);
+function zReset(){zxid=1;Z={'/':{data:'',eph:null,seq:false,cz:0,mz:0,pz:0,ver:0,cver:0,seqc:0,children:[]},
+  '/zookeeper':{data:'',eph:null,seq:false,cz:0,mz:0,pz:0,ver:0,cver:0,seqc:0,children:[]}};Z['/'].children=['zookeeper'];
+  watches=[];sessions={A:{id:'0x1000a1b2c3d0000',alive:true},B:{id:'0x1000a1b2c3d0001',alive:true}}}
+zReset();
+function fire(path,type,kinds){
+  const hit=watches.filter(w=>w.path===path&&kinds.includes(w.kind));
+  watches=watches.filter(w=>!hit.includes(w));
+  const done=new Set();
+  hit.forEach(w=>{const key=w.c+type;if(done.has(key))return;done.add(key);
+    termOut(w.c,'\nWATCHER::\n\nWatchedEvent state:SyncConnected type:'+type+' path:'+path,'w')});
+}
+function onCreate(p){fire(p,'NodeCreated',['exist']);fire(parentOf(p),'NodeChildrenChanged',['child'])}
+function onDelete(p){fire(p,'NodeDeleted',['data','exist','child']);fire(parentOf(p),'NodeChildrenChanged',['child'])}
+function zCreate(c,path,data,eph,seq){
+  if(!/^\/[^\s]*$/.test(path)||(path.length>1&&path.endsWith('/')&&!seq))return 'Path must start with / and not end with /';
+  const par=parentOf(path),pn=Z[par];
+  if(!pn)return 'Node does not exist: '+par;
+  if(pn.eph)return 'Ephemerals cannot have children: '+par;
+  let full=path;if(seq){full=path+String(pn.seqc).padStart(10,'0')}
+  if(Z[full])return 'Node already exists: '+full;
+  zxid++;pn.seqc++;pn.cver++;pn.pz=zxid;
+  Z[full]={data,eph:eph?c:null,seq,cz:zxid,mz:zxid,pz:zxid,ver:0,cver:0,seqc:0,children:[]};
+  pn.children.push(full.slice(full.lastIndexOf('/')+1));
+  onCreate(full);flashPath=full;return {ok:'Created '+full}}
+function zDelete(path,recursive){
+  const n=Z[path];if(!n)return 'Node does not exist: '+path;
+  if(path==='/'||path==='/zookeeper')return 'Cannot delete system node: '+path;
+  if(n.children.length){if(!recursive)return 'Node not empty: '+path;
+    n.children.slice().forEach(ch=>zDelete((path==='/'?'':path)+'/'+ch,true))}
+  zxid++;delete Z[path];const par=parentOf(path),pn=Z[par];
+  pn.children=pn.children.filter(x=>x!==path.slice(path.lastIndexOf('/')+1));pn.cver++;pn.pz=zxid;
+  onDelete(path);return null}
+function statStr(p){const n=Z[p];if(!n)return '';const ownerId=n.eph?sessions[n.eph].id:'0x0';
+  return 'cZxid = '+hex(n.cz)+'\nmZxid = '+hex(n.mz)+'\npZxid = '+hex(n.pz)+'\ncversion = '+n.cver+'\ndataVersion = '+n.ver+'\naclVersion = 0\nephemeralOwner = '+ownerId+'\ndataLength = '+new TextEncoder().encode(n.data).length+'\nnumChildren = '+n.children.length}
+function parseArgs(s){const out=[];const re=/"([^"]*)"|'([^']*)'|(\S+)/g;let m;while((m=re.exec(s)))out.push(m[1]!==undefined?m[1]:m[2]!==undefined?m[2]:m[3]);return out}
+let flashPath=null;
+function run(c,line){
+  const S=sessions[c];const a=parseArgs(line);if(!a.length)return;
+  const cmd=a[0];const flags=a.filter(x=>/^-[a-z]$/.test(x));const rest=a.slice(1).filter(x=>!/^-[a-z]$/.test(x));
+  const W=flags.includes('-w');
+  if(cmd==='help'){termOut(c,'ls [-w] path | create [-e] [-s] path [data] | get [-w] path | stat [-w] path\nset path data | delete path | deleteall path | close | connect');return}
+  if(cmd==='connect'){if(S.alive){termOut(c,'이미 연결됨');return}
+    S.alive=true;S.id='0x1000a1b2c3d'+Math.floor(Math.random()*0xffff).toString(16).padStart(4,'0');
+    termOut(c,'WATCHER::\n\nWatchedEvent state:SyncConnected type:None path:null\n새 세션 '+S.id+' (이전 ephemeral·watch는 복구되지 않음)','ok');renderAll();return}
+  if(!S.alive){termOut(c,'세션이 닫혀 있습니다. connect 로 새 세션을 여세요.','er');return}
+  const p=rest[0];
+  const need=()=>{if(!p){termOut(c,'경로가 필요합니다','er');return false}if(!Z[p]&&cmd!=='create'&&cmd!=='stat'){termOut(c,'Node does not exist: '+p,'er');return false}return true};
+  switch(cmd){
+    case 'ls':if(!need())return;termOut(c,'['+Z[p].children.slice().sort().join(', ')+']');if(W)watches.push({c,path:p,kind:'child'});break;
+    case 'get':if(!need())return;termOut(c,Z[p].data===''?'null':Z[p].data);if(flags.includes('-s'))termOut(c,statStr(p));if(W)watches.push({c,path:p,kind:'data'});break;
+    case 'stat':if(!p){termOut(c,'경로가 필요합니다','er');return}
+      if(W)watches.push({c,path:p,kind:Z[p]?'data':'exist'});
+      if(!Z[p]){termOut(c,'Node does not exist: '+p+(W?'  (exists watch 등록됨 → 생성 시 알림)':''),'er');break}
+      termOut(c,statStr(p));break;
+    case 'create':{if(!p){termOut(c,'경로가 필요합니다','er');return}
+      const r=zCreate(c,p,rest[1]===undefined?'':rest[1],flags.includes('-e'),flags.includes('-s'));
+      if(typeof r==='string')termOut(c,r,'er');else termOut(c,r.ok,'ok');break}
+    case 'set':{if(!need())return;if(rest[1]===undefined){termOut(c,'data가 필요합니다','er');return}
+      const n=Z[p];zxid++;n.data=rest[1];n.ver++;n.mz=zxid;flashPath=p;fire(p,'NodeDataChanged',['data','exist']);break}
+    case 'delete':case 'deleteall':{if(!need())return;const r=zDelete(p,cmd==='deleteall');if(r)termOut(c,r,'er');break}
+    case 'close':{S.alive=false;const mine=Object.keys(Z).filter(k=>Z[k]&&Z[k].eph===c).sort((x,y)=>y.length-x.length);
+      watches=watches.filter(w=>w.c!==c);
+      termOut(c,'세션 '+S.id+' 종료 → 서버가 ephemeral 노드 '+mine.length+'개 삭제'+(mine.length?': '+mine.join(', '):''),'pr');
+      mine.forEach(k=>{if(Z[k])zDelete(k,true)});break}
+    default:termOut(c,'알 수 없는 명령: '+cmd+' (help 참고)','er');return}
+  renderAll()}
+const terms={};
+function makeTerm(c){
+  const el=document.createElement('div');el.className='term';
+  el.innerHTML='<div class="hd"><span><span class="dot"></span>Client '+c+' <span class="sid"></span></span><span class="wc"></span></div><div class="out"></div><div class="inp"><span class="pr">[zk: '+c+']$</span><input type="text" spellcheck="false" autocomplete="off" placeholder="명령 입력 후 Enter"></div>';
+  $('#terms').appendChild(el);const inp=el.querySelector('input'),hist=[];let hi=0;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value.trim();if(!v)return;hist.push(v);hi=hist.length;inp.value='';exec(c,v)}
+    else if(e.key==='ArrowUp'){if(hi>0){hi--;inp.value=hist[hi]}e.preventDefault()}else if(e.key==='ArrowDown'){if(hi<hist.length-1){hi++;inp.value=hist[hi]}else{hi=hist.length;inp.value=''}e.preventDefault()}});
+  terms[c]={el,out:el.querySelector('.out')}}
+function termOut(c,t,cls){const o=terms[c].out;o.insertAdjacentHTML('beforeend','<span class="'+(cls||'')+'">'+esc(t)+'</span>\n');o.scrollTop=o.scrollHeight}
+function exec(c,v){termOut(c,'[zk: localhost:2181('+(sessions[c].alive?'CONNECTED':'CLOSED')+')] '+v,'pr');run(c,v)}
+function renderTree(){
+  const lines=[];
+  (function walk(p,depth){const n=Z[p];const name=p==='/'?'/':p.slice(p.lastIndexOf('/')+1);
+    const w=watches.filter(x=>x.path===p);
+    lines.push('<div class="n'+(p===selPath?' sel':'')+(p===flashPath?' flash':'')+'" data-p="'+esc(p)+'">'+'&nbsp;&nbsp;'.repeat(depth)+(n.children.length?'📂 ':'📄 ')+esc(name)+
+      (n.eph?'<span class="tag e">E:'+n.eph+'</span>':'')+(n.seq?'<span class="tag s">S</span>':'')+(w.length?'<span class="tag w">👁 '+[...new Set(w.map(x=>x.c))].join(',')+'</span>':'')+
+      (n.data?' <span style="opacity:.6">= '+esc(n.data.slice(0,16))+'</span>':'')+'</div>');
+    n.children.slice().sort().forEach(ch=>walk((p==='/'?'':p)+'/'+ch,depth+1))})('/',0);
+  $('#tree').innerHTML=lines.join('');flashPath=null;
+  $$('#tree .n').forEach(d=>d.onclick=()=>{selPath=d.dataset.p;$('#statBox').textContent=selPath+'\n'+(Z[selPath].data||'null')+'\n'+statStr(selPath);renderTree()});
+  if(selPath&&!Z[selPath]){selPath=null;$('#statBox').textContent='노드를 클릭하면 stat 표시'}
+  else if(selPath)$('#statBox').textContent=selPath+'\n'+(Z[selPath].data||'null')+'\n'+statStr(selPath)}
+function renderAll(){renderTree();['A','B'].forEach(c=>{const t=terms[c],S=sessions[c];t.el.classList.toggle('off',!S.alive);
+  t.el.querySelector('.sid').textContent=S.alive?'session '+S.id:'(closed)';
+  const n=watches.filter(w=>w.c===c).length;t.el.querySelector('.wc').textContent=n?'👁 watch '+n+'개':''})}
+makeTerm('A');makeTerm('B');
+termOut('A','Welcome to ZooKeeper! (simulated)  help 를 입력해 보세요.','ok');termOut('B','Welcome to ZooKeeper! (simulated)','ok');
+renderAll();
+$$('.chipcmd').forEach(b=>b.onclick=()=>{const [c,cmd]=b.dataset.c.split('|');exec(c,cmd)});
+
+/* ================= ensemble / ZAB ================= */
+let E;
+function eLog(s,col){const l=$('#eLog');l.innerHTML+='<span style="color:'+(col||'inherit')+'">'+esc(s)+'</span><br>';l.scrollTop=l.scrollHeight}
+function eReset(){const n=+$('#eSize').value;E={srv:Array.from({length:n},(_,i)=>({id:i+1,alive:true,epoch:1,cnt:0})),leader:n-1,epoch:1,busy:false};
+  $('#eLog').innerHTML='';eLog('앙상블 '+n+'대 시작 → 선거 결과 myid가 가장 큰 server.'+n+'이 리더 (epoch 1)');eRender()}
+const quorum=()=>Math.floor(E.srv.length/2)+1,alive=()=>E.srv.filter(s=>s.alive);
+const zx=s=>'0x'+s.epoch.toString(16)+s.cnt.toString(16).padStart(8,'0');
+const cmpZ=(a,b)=>a.epoch-b.epoch||a.cnt-b.cnt||a.id-b.id;
+function eRender(){
+  $('#ens').innerHTML=E.srv.map((s,i)=>'<div class="srv'+(i===E.leader?' leader':'')+(s.alive?'':' dead')+'" id="srv'+i+'"><b>server.'+s.id+'</b><div class="role">'+
+    (!s.alive?'💀 DOWN':i===E.leader?'👑 LEADER':E.leader<0?'🔍 LOOKING':'FOLLOWER')+'</div><div class="zx">zxid '+zx(s)+'</div><button class="btn sm '+(s.alive?'danger':'')+'" data-i="'+i+'">'+(s.alive?'장애':'복구')+'</button></div>').join('');
+  $$('#ens button').forEach(b=>b.onclick=()=>eToggle(+b.dataset.i));
+  const a=alive().length,q=quorum();$('#eAlive').textContent=a+' / '+E.srv.length;$('#eQuorum').textContent=q;
+  $('#eState').innerHTML=E.leader>=0?'<span style="color:var(--ok)">서비스 중</span>':'<span style="color:var(--bad)">중단</span>';$('#eEpoch').textContent=E.epoch}
+function pulse(i){const el=$('#srv'+i);if(el){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}}
+function elect(){
+  const a=alive();if(a.length<quorum()){E.leader=-1;eLog('살아있는 서버 '+a.length+'대 < 과반수 '+quorum()+' → 리더를 뽑을 수 없음. 앙상블 전체가 읽기/쓰기 중단 (CP)','#dc2626');return}
+  const best=a.slice().sort(cmpZ).pop();E.leader=E.srv.indexOf(best);E.epoch++;
+  eLog('🗳 선거: 후보 '+a.map(s=>'server.'+s.id+'('+zx(s)+')').join(', '),'#b45309');
+  eLog('→ 가장 큰 (zxid, myid)인 server.'+best.id+' 이 새 리더. epoch '+E.epoch+'로 증가','#b45309');
+  a.forEach(s=>{if(s!==best&&cmpZ(s,best)<0&&(s.epoch!==best.epoch||s.cnt!==best.cnt)){eLog('server.'+s.id+' 은 리더와 동기화(DIFF/SNAP)하여 따라잡음');}s.epoch=best.epoch;s.cnt=best.cnt})}
+function eToggle(i){const s=E.srv[i];
+  if(s.alive){s.alive=false;eLog('💥 server.'+s.id+' 장애','#dc2626');if(i===E.leader){eLog('리더 장애 감지 → 팔로워들이 LOOKING 상태로 전환');elect()}
+    else if(alive().length<quorum()){eLog('과반수 미만 → 리더가 리더십을 내려놓음. 서비스 중단','#dc2626');E.leader=-1}}
+  else{s.alive=true;eLog('🔄 server.'+s.id+' 복구 (zxid '+zx(s)+')');
+    if(E.leader<0)elect();else{const L=E.srv[E.leader];eLog('server.'+s.id+' 가 리더 server.'+L.id+'에 붙어 '+zx(s)+' → '+zx(L)+' 까지 동기화 후 FOLLOWER');s.epoch=L.epoch;s.cnt=L.cnt}}
+  eRender()}
+$('#eWrite').onclick=()=>{
+  if(E.busy)return;if(E.leader<0){eLog('✗ 리더 없음 → 쓰기 실패 (ConnectionLoss)','#dc2626');return}
+  const L=E.srv[E.leader],a=alive(),q=quorum();E.busy=true;
+  const next={epoch:E.epoch,cnt:(L.epoch===E.epoch?L.cnt:0)+1};const z='0x'+next.epoch.toString(16)+next.cnt.toString(16).padStart(8,'0');
+  eLog('① 클라이언트 setData → 리더 server.'+L.id+' 가 zxid '+z+' 부여, PROPOSAL 전송');pulse(E.leader);
+  setTimeout(()=>{const f=a.filter(s=>s!==L);f.forEach(s=>pulse(E.srv.indexOf(s)));
+    eLog('② 팔로워 '+f.length+'대가 트랜잭션 로그에 기록 후 ACK (리더 자신 포함 '+(f.length+1)+'표, 필요 '+q+'표)');
+    setTimeout(()=>{L.epoch=next.epoch;L.cnt=next.cnt;f.forEach(s=>{s.epoch=next.epoch;s.cnt=next.cnt});
+      eLog('③ 과반수 ACK → COMMIT 브로드캐스트, 모든 살아있는 서버에 '+z+' 적용 → 클라이언트에 성공 응답','#16a34a');E.busy=false;eRender()},700)},700)};
+$('#eRead').onclick=()=>{if(E.leader<0){eLog('✗ 앙상블 중단 상태 → 읽기도 불가 (과반수 미만에서는 서버가 클라이언트 요청을 받지 않음)','#dc2626');return}
+  const a=alive(),s=a[Math.floor(Math.random()*a.length)];pulse(E.srv.indexOf(s));
+  eLog('📖 읽기: 클라이언트가 접속한 server.'+s.id+' 가 자기 메모리에서 바로 응답 (리더/합의 거치지 않음 → 빠르지만 최신 보장하려면 sync)')};
+$('#eReset').onclick=eReset;$('#eSize').onchange=eReset;eReset();
+
+/* quorum calculator */
+function qCalc(){const n=+$('#qN').value,q=Math.floor(n/2)+1,f=n-q;$('#qNv').textContent=n;
+  $('#qBar').innerHTML=Array.from({length:n},(_,i)=>'<span class="'+(i>=n-f?'f':'')+'">'+(i>=n-f?'✗':'✓')+'</span>').join('');
+  $('#qText').innerHTML='과반수 = <b>'+q+'</b>대 → 최대 <b>'+f+'</b>대 장애까지 견딤.'+(n%2===0?' <span style="color:var(--warn)">⚠ 짝수: '+(n-1)+'대와 장애 허용 수가 같습니다.</span>':'')+(n===1?' <span style="color:var(--warn)">⚠ standalone: 장애 허용 없음 (개발용)</span>':'')}
+$('#qN').oninput=qCalc;qCalc();
+
+/* ================= election recipe ================= */
+let RC;
+const NAMES=['Alice','Bob','Carol','Dave','Erin','Frank','Grace','Heidi','Ivan','Judy'];
+function rcLog(s,col){const l=$('#rLog');l.innerHTML+='<span style="color:'+(col||'inherit')+'">'+esc(s)+'</span><br>';l.scrollTop=l.scrollHeight}
+function rcReset(){RC={seq:0,list:[],notif:0,last:0,mode:RC?RC.mode:'pred',ni:0};$('#rLog').innerHTML='';for(let i=0;i<4;i++)rcJoin(true);rcRender()}
+function rcJoin(silent){const name=NAMES[RC.ni++%NAMES.length]+(RC.ni>NAMES.length?RC.ni:'');const node='n_'+String(RC.seq++).padStart(10,'0');
+  RC.list.push({name,node});if(!silent)rcLog(name+' 이 /election/'+node+' 생성 (ephemeral sequential)');
+  if(!silent){const me=RC.list.length-1;rcLog(me===0?name+' 이 가장 작은 번호 → 리더':name+' 은 '+(RC.mode==='pred'?RC.list[me-1].node+' 를 exists watch':'/election 의 children 을 watch')+' 하며 대기')}rcRender()}
+function rcRender(fl){
+  $('#chain').innerHTML=RC.list.length?RC.list.map((c,i)=>(i?'<span class="arr">'+(RC.mode==='pred'?'👁→':'·')+'</span>':'')+'<div class="cl'+(i===0?' lead':'')+(fl&&fl.includes(c.name)?' notified':'')+'"><div class="who">'+(i===0?'👑 ':'')+esc(c.name)+'</div><code>'+c.node+'</code><div class="muted" style="font-size:11px">'+(i===0?'리더 / 락 보유':RC.mode==='pred'?'watch: '+RC.list[i-1].node.slice(-3):'watch: /election children')+'</div></div>').join(''):'<span class="muted">참가자 없음</span>';
+  $('#rNotif').textContent=RC.notif;$('#rLastNotif').textContent=RC.last}
+function rcKill(idx){if(!RC.list.length)return;const dead=RC.list.splice(idx,1)[0];
+  rcLog('💀 '+dead.name+' 세션 만료 → /election/'+dead.node+' 자동 삭제','#dc2626');
+  let woke=[];
+  if(RC.mode==='herd'){woke=RC.list.map(c=>c.name);rcLog('❌ NodeChildrenChanged → 대기자 '+woke.length+'명 전원 깨어나 getChildren 호출 (herd effect)','#d97706')}
+  else if(RC.list[idx]){woke=[RC.list[idx].name];rcLog('✅ NodeDeleted → '+woke[0]+' 한 명만 깨어남 → 내가 가장 작은지 확인'+(idx===0?' → 맞음, 새 리더 👑':' → 아님, 새 앞 노드 '+RC.list[idx-1].node+' 를 watch'),'#16a34a')}
+  RC.notif+=woke.length;RC.last=woke.length;if(RC.list.length&&idx===0)rcLog('새 리더: '+RC.list[0].name,'#b45309');rcRender(woke)}
+$('#rJoin').onclick=()=>rcJoin(false);$('#rKillLeader').onclick=()=>rcKill(0);
+$('#rReset2').onclick=()=>{rcReset();rcLog('참가자 4명 대기 중. "리더 죽이기"를 눌러 보세요.')};
+$$('#rMode button').forEach(b=>b.onclick=()=>{$$('#rMode button').forEach(x=>x.classList.remove('on'));b.classList.add('on');RC.mode=b.dataset.m;rcLog('모드 변경: '+b.textContent);rcRender()});
+rcReset();for(let i=0;i<4;i++)rcJoin(true);rcLog('참가자 8명 대기 중. 두 모드에서 "리더 죽이기"를 눌러 알림 수를 비교해 보세요.');
+
+/* ---------- code tabs + copy ---------- */
+$$('[data-tabs]').forEach(box=>{const pres=[...box.querySelectorAll('pre')],tabs=document.createElement('div');tabs.className='tabs';
+  pres.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.dataset.name;if(i)p.style.display='none';else b.className='on';
+    b.onclick=()=>{pres.forEach(x=>x.style.display='none');p.style.display='';[...tabs.querySelectorAll('button:not(.cp)')].forEach(x=>x.className='');b.className='on'};tabs.appendChild(b)});
+  const cp=document.createElement('button');cp.className='cp';cp.textContent='📋 복사';
+  cp.onclick=()=>{const t=pres.find(p=>p.style.display!=='none').innerText;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}).finally(()=>{cp.textContent='✅ 복사됨';setTimeout(()=>cp.textContent='📋 복사',1200)})};
+  tabs.appendChild(cp);box.insertBefore(tabs,pres[0])});
+
+/* ---------- checklist ---------- */
+const CHK=['앙상블을 홀수(3 또는 5대)로, 서로 다른 랙/AZ에 배치','트랜잭션 로그를 전용 저지연 디스크에 두었다','autopurge로 스냅샷/로그 정리를 켰다','JVM 힙 고정 + 스왑 비활성화','저장 데이터가 작다 (노드당 수 KB 이하, 메타데이터만)','락/선출은 Curator·kazoo 레시피를 쓴다','세션 만료(Expired) 시 상태 재등록 로직이 있다','락 보호 자원에 펜싱 토큰 검사가 있다','watch 1회성을 이해하고 재등록(또는 persistent watch)한다','ACL/인증(SASL·TLS)을 설정했다','mntr 지표(latency, outstanding requests) 모니터링'];
+const saved=JSON.parse(localStorage.getItem('zk-chk')||'[]');
+$('#checklist').insertAdjacentHTML('beforeend',CHK.map((t,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(saved[i]?' checked':'')+'>'+t+'</label>').join(''));
+function chk(){const s=$$('#checklist input').map(x=>x.checked);localStorage.setItem('zk-chk',JSON.stringify(s));const n=s.filter(Boolean).length;
+  $('#chkCnt').textContent=n+' / '+CHK.length;$('#chkBar').style.width=(n/CHK.length*100)+'%'}
+$$('#checklist input').forEach(x=>x.onchange=chk);chk();
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:'5대 앙상블은 최대 몇 대의 장애를 견디나?',o:['1대','2대','3대','4대'],a:1,e:'과반수 3대가 필요하므로 2대까지 장애를 견딥니다.'},
+ {q:'클라이언트 세션이 만료되면 자동으로 삭제되는 노드는?',o:['Persistent','Sequential','Ephemeral','Container'],a:2,e:'Ephemeral 노드는 만든 세션의 수명에 묶여 있습니다.'},
+ {q:'리더 선출 레시피에서 herd effect를 피하는 방법은?',o:['부모의 children을 watch','리더 노드만 watch','바로 앞 번호 노드만 watch','1초마다 폴링'],a:2,e:'바로 앞 노드만 watch하면 노드 하나가 지워질 때 한 명만 깨어납니다.'},
+ {q:'기본 watch에 대한 설명으로 맞는 것은?',o:['한 번 등록하면 계속 유지','한 번 발동하면 사라지는 1회성','이벤트에 새 데이터가 포함됨','리더에게만 등록 가능'],a:1,e:'기본 watch는 1회성이며 이벤트에는 변경 종류만 있습니다. 3.6+에서는 persistent watch도 지원합니다.'},
+ {q:'읽은 값이 최신임을 보장하려면?',o:['리더에 직접 접속','읽기 전에 sync() 호출','watch 등록','불가능'],a:1,e:'읽기는 접속한 서버의 로컬 데이터라 뒤처질 수 있습니다. sync() 후 읽으면 그 시점까지의 커밋을 반영합니다.'},
+ {q:'zxid의 상위 32비트가 의미하는 것은?',o:['서버 myid','epoch (리더 세대)','세션 ID','노드 버전'],a:1,e:'상위 32비트는 epoch, 하위 32비트는 그 epoch 안의 트랜잭션 카운터입니다.'}
+];
+$('#quizBox').innerHTML=QUIZ.map((q,i)=>'<div class="card q" data-i="'+i+'"><b>Q'+(i+1)+'. '+q.q+'</b>'+q.o.map((o,j)=>'<button class="btn opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<div class="ex">'+q.e+'</div></div>').join('');
+$$('.q .opt').forEach(b=>b.onclick=()=>{
+  const card=b.closest('.q'),q=QUIZ[+card.dataset.i],j=+b.dataset.j;
+  [...card.querySelectorAll('.opt')].forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add('right')});
+  if(j!==q.a)b.classList.add('wrong');card.querySelector('.ex').style.display='block'});
+</script>
+</body>
+</html>
