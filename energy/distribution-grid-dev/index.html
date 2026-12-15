@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배전계통 개발자 로드맵 · 알아야 할 도메인 지식 · Study Second Brain</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bd:#e3e5e8;--ac:#c2410c;--ac2:#0369a1;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--sun:#eab308;--code:#14171c;--codefg:#e6e6e6;--hl:#fff4ec;--grid:#e5e7eb}
+@media(prefers-color-scheme:dark){:root{--bg:#13161a;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1c2026;--bd:#31353d;--ac:#fb923c;--ac2:#38bdf8;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--sun:#facc15;--code:#0c0e11;--hl:#2a1d14;--grid:#2a2f36}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:16px/1.7 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--ac2)}
+header.top{padding:28px 20px 12px;max-width:1080px;margin:0 auto}
+header.top .back{font-size:14px;text-decoration:none}
+h1{margin:6px 0 4px;font-size:30px}
+.lead{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:1080px;margin:0 auto;padding:8px 20px;display:flex;gap:6px}
+nav a{padding:4px 12px;border-radius:99px;text-decoration:none;color:var(--fg);font-size:14px;border:1px solid transparent}
+nav a:hover,nav a.on{border-color:var(--ac);color:var(--ac)}
+main{max-width:1080px;margin:0 auto;padding:8px 20px 60px}
+section{margin:44px 0}
+h2{font-size:24px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--ac)}
+h3{font-size:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--hl);color:var(--ac);border:1px solid var(--ac);margin-right:4px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--hl);padding:1px 6px;border-radius:5px}
+pre{margin:0;background:var(--code);color:var(--codefg);padding:14px 16px;border-radius:0 0 10px 10px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+pre.out{border-radius:10px;border-left:4px solid var(--ok);margin-top:8px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;background:var(--code);border-radius:10px 10px 0 0;padding:6px 6px 0}
+.tabs button{border:0;background:transparent;color:#9aa0aa;padding:7px 14px;cursor:pointer;border-radius:8px 8px 0 0;font-size:13px}
+.tabs button.on{background:#262a31;color:#fff}
+.tabs .cp{margin-left:auto;color:#86efac}
+.codebox{margin:10px 0}
+button.btn,select,input[type=text]{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button.btn{cursor:pointer}
+button.btn:hover{border-color:var(--ac)}
+button.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(prefers-color-scheme:dark){button.btn.pri{color:#1a0f08}}
+.row{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row label{font-size:14px}
+.muted{color:var(--mut);font-size:14px}
+.note{border-left:4px solid var(--ac2);background:var(--card);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15px}
+.note.warn{border-color:var(--warn)}
+input[type=range]{vertical-align:middle;width:140px}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.stat div{flex:1;min-width:120px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:13px}
+.stat b{display:block;font-size:21px}
+.stat .good b{color:var(--ok)}.stat .bad b{color:var(--bad)}
+svg text{font-family:inherit}
+.chart{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--mut);stroke-width:1}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart text{fill:var(--mut);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* layers diagram */
+.node{cursor:pointer}
+.node rect{fill:var(--card);stroke:var(--bd);stroke-width:2;transition:.15s}
+.node:hover rect,.node.on rect{stroke:var(--ac);fill:var(--hl)}
+.node text{fill:var(--fg);font-size:13px;pointer-events:none}
+.node text.s{font-size:11px;fill:var(--mut)}
+.flow{stroke:var(--mut);stroke-width:2;fill:none}
+.flow.pw{stroke:var(--sun);stroke-width:3}
+.flow.data{stroke:var(--ac2);stroke-dasharray:5 4;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+#vppInfo,#gridInfo{min-height:100px;margin-top:10px}
+/* timeline */
+.tl{position:relative;margin:14px 0;padding-left:22px;border-left:3px solid var(--bd)}
+.tl .it{position:relative;margin:0 0 12px;cursor:pointer}
+.tl .it::before{content:"";position:absolute;left:-30px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--ac)}
+.tl .it .d{font-weight:700;font-size:14px;color:var(--ac)}
+.tl .it .body{display:none;font-size:14px;color:var(--mut);margin-top:2px}
+.tl .it.open .body{display:block}
+.tl .it.unsure .d::after{content:" (확인 필요)";color:var(--warn);font-weight:400;font-size:12px}
+/* glossary */
+.gl-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:10px}
+.gl-item{border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card);font-size:14px}
+.gl-item b{color:var(--ac)}
+.gl-item .cat{float:right;font-size:11px;color:var(--mut)}
+.gl-filters{display:flex;gap:6px;flex-wrap:wrap}
+.gl-filters button{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+.gl-filters button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--hl)}
+.tblwrap{overflow-x:auto}
+details{border:1px solid var(--bd);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:600}
+.q{margin:12px 0}
+.q .opt{display:block;width:100%;text-align:left;margin:4px 0;cursor:pointer}
+.q .opt.right{border-color:var(--ok);background:rgba(22,163,74,.15)}
+.q .opt.wrong{border-color:var(--bad);background:rgba(220,38,38,.12)}
+.q .ex{display:none;margin-top:6px;font-size:14px;color:var(--mut)}
+.check label{display:block;padding:6px 4px;border-bottom:1px dashed var(--bd);cursor:pointer;font-size:15px}
+.check input{margin-right:8px}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:.3s}
+footer{max-width:1080px;margin:0 auto;padding:20px;color:var(--mut);font-size:13px;border-top:1px solid var(--bd)}
+footer a{word-break:break-all}
+/* roadmap */
+.rm{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.stage{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--card)}
+.stage h4{margin:0 0 6px;font-size:14px;color:var(--ac)}
+.stage h4 small{color:var(--mut);font-weight:400}
+.sk{display:block;width:100%;text-align:left;margin:4px 0;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.sk:hover,.sk.on{border-color:var(--ac);background:var(--hl)}
+.sk .lv{float:right;font-size:11px;color:var(--mut)}
+.sk.done::before{content:"✔ ";color:var(--ok)}
+#skInfo{margin-top:12px;min-height:120px}
+#skInfo .kw code{margin:2px 3px 2px 0;display:inline-block}
+/* single line diagram */
+.sld .eq{cursor:pointer}
+.sld .eq:hover>*,.sld .eq.on>*{stroke:var(--ac)}
+.sld .wire{stroke:var(--fg);stroke-width:2;fill:none}
+.sld .lv{stroke:var(--ac2)}
+.sld text{fill:var(--fg);font-size:12px}
+.sld .lbl{fill:var(--mut);font-size:11px}
+.sld .box{fill:var(--card);stroke:var(--fg);stroke-width:2}
+.sld .opn{fill:var(--card);stroke:var(--warn);stroke-width:2}
+.sld .cls{fill:var(--fg);stroke:var(--fg);stroke-width:2}
+#sldInfo{min-height:90px;margin-top:10px}
+/* flisr */
+.fl .sec{cursor:pointer;stroke-width:8;stroke-linecap:round}
+.fl .sec.on{stroke:var(--ok)}
+.fl .sec.off{stroke:var(--mut);opacity:.45}
+.fl .sec.flt{stroke:var(--bad)}
+.fl .dev rect{stroke-width:2}
+.fl .dev.c rect{fill:var(--fg);stroke:var(--fg)}
+.fl .dev.o rect{fill:var(--card);stroke:var(--warn)}
+.fl .dev.fi rect{stroke:var(--bad);stroke-width:3}
+.fl text{fill:var(--fg);font-size:11px}
+.fl .flash{animation:fl 0.5s steps(2) 4}
+@keyframes fl{50%{opacity:.2}}
+.log{font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:10px;padding:10px 12px;min-height:120px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.log .h{color:#fdba74}
+.calc{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.calc label{font-size:14px;display:flex;flex-direction:column;gap:2px}
+.calc input[type=number]{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+.kv{font:14px/1.8 ui-monospace,Consolas,monospace}
+.kv b{color:var(--ac)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../../index.html">← 목차</a>
+  <h1>🔌 배전계통 개발자가 알아야 할 것들 — 학습 로드맵</h1>
+  <p class="lead">22.9kV 배전선로를 다루는 소프트웨어(DAS·ADMS·DERMS·OMS·분석툴)를 만드는 개발자를 위한 도메인 지도. 전기 기초 → 설비·구조 → 조류계산 → 보호협조 → 운영 애플리케이션(FLISR·VVO) → 데이터 모델(CIM)·통신 프로토콜 → 시스템 아키텍처·보안까지, 직접 돌려보는 시뮬레이터와 함께.</p>
+  <p class="muted">짝 페이지: 전력시장·VPP·정책 쪽은 <a href="../distributed-energy/index.html">분산전원(DER) 도메인 지식</a>에 있습니다. 이 페이지는 <b>"전선과 설비, 그리고 그걸 다루는 코드"</b>에 집중합니다.</p>
+</header>
+<nav><div class="in" id="nav">
+  <a href="#concept">개념</a><a href="#why">왜 필요한가</a><a href="#roadmap">로드맵</a><a href="#structure">계통 구조</a><a href="#basics">전기 기초 계산기</a><a href="#voltage">전압·조류 시뮬레이터</a><a href="#protection">보호협조</a><a href="#flisr">FLISR</a><a href="#apps">운영 애플리케이션</a><a href="#data">데이터·통신</a><a href="#arch">시스템 아키텍처</a><a href="#code">실전 코드</a><a href="#pitfall">함정</a><a href="#compare">비교</a><a href="#korea">한국 배전</a><a href="#summary">요약·체크리스트</a><a href="#quiz">퀴즈</a>
+</div></nav>
+<main>
+
+<section id="concept">
+  <h2>1. 개념: 배전계통(Distribution System)이란?</h2>
+  <p>발전소에서 만든 전기는 <b>송전(Transmission, 765/345/154kV)</b>으로 멀리 보내고, <b>배전용 변전소(Distribution Substation)</b>에서 154kV → <b>22.9kV</b>로 낮춘 뒤, <b>배전선로(Distribution Line, 흔히 D/L·피더 feeder)</b>를 따라 동네 곳곳으로 나눠줍니다. 마지막으로 전봇대 위 <b>주상변압기(Pole Transformer)</b>가 22.9kV → <b>220V/380V</b>로 낮춰 집과 상가에 들어갑니다. 이 "변전소 22.9kV 모선부터 고객 계량기까지"가 배전계통입니다.</p>
+  <div class="grid">
+    <div class="card"><span class="pill">송전</span><b>고속도로</b><p class="muted">고전압·대용량·그물망(meshed). 소수의 큰 설비를 정밀하게 운영. 전력거래소(KPX) 급전소가 관할.</p></div>
+    <div class="card"><span class="pill">배전</span><b>동네 골목길</b><p class="muted">22.9kV 특고압 + 저압. 선로·개폐기·변압기 수가 압도적으로 많고, <b>방사상(radial)</b>으로 운영. 한전 배전운영(지역본부/지사)이 관할.</p></div>
+    <div class="card"><span class="pill">개발자 관점</span><b>"거대한 그래프 + 실시간 데이터"</b><p class="muted">설비 수십~수백만 개의 연결관계(topology), 개폐기 상태, 계측 시계열, 제어 명령을 다루는 소프트웨어. 물리 법칙(옴의 법칙, 키르히호프)이 비즈니스 로직입니다.</p></div>
+  </div>
+  <div class="note">한 문장 요약: <b>배전계통 개발 = 전력 공학(물리) × 그래프/토폴로지 × 실시간 시스템(SCADA) × 표준 데이터 모델(CIM) × 제어 안전성</b>. 다섯 가지를 조금씩 다 알아야 버그 없는 코드를 짭니다.</div>
+</section>
+
+<section id="why">
+  <h2>2. 왜 지금 배전계통 개발자가 많이 필요한가</h2>
+  <div class="grid">
+    <div class="card"><b>① 단방향 → 양방향</b><p class="muted">예전 배전은 "변전소 → 고객" 한 방향이었습니다. 태양광·ESS·V2G가 붙으면서 낮에는 <b>역조류(reverse power flow)</b>가 생기고, 선로 끝 전압이 오히려 <b>올라갑니다</b>. 기존 설계 가정이 깨집니다.</p></div>
+    <div class="card"><b>② 감시 → 최적화</b><p class="muted">1990년대 배전자동화(DAS)는 "원격으로 보고, 원격으로 개폐"가 목적이었습니다. 지금은 조류계산·상태추정·전압최적화(VVO)·고장 자동복구(FLISR)·DER 제어를 <b>소프트웨어가 계산</b>해야 합니다 → ADMS/DERMS.</p></div>
+    <div class="card"><b>③ 접속대기·호스팅 용량</b><p class="muted">"이 선로에 태양광을 몇 MW 더 붙일 수 있나?"(hosting capacity)는 결국 조류·전압·보호 계산 문제입니다. 계산이 정밀할수록 같은 선로에 더 많은 재생에너지를 붙일 수 있습니다.</p></div>
+    <div class="card"><b>④ 데이터 폭증</b><p class="muted">AMI(스마트미터), 인버터, 지능형 개폐기, IoT 센서가 쏟아내는 시계열을 수집·정제·저장하고, 그 위에 예측·AI를 올리는 일은 순수 소프트웨어 엔지니어링 영역입니다.</p></div>
+  </div>
+  <div class="note warn">배전 소프트웨어 버그는 <b>정전·감전·설비 손상</b>으로 이어질 수 있습니다. 웹 서비스처럼 "일단 배포하고 롤백"이 안 되는 영역이라, 도메인 지식이 곧 안전장치입니다.</div>
+</section>
+
+<section id="roadmap">
+  <h2>3. 학습 로드맵 (Skill Tree)</h2>
+  <p class="muted">항목을 클릭하면 "무엇인지 / 개발자에게 왜 중요한지 / 키워드 / 이 페이지 어디서 체험하는지"가 나옵니다. <span class="pill">L1</span> 필수 → <span class="pill">L3</span> 심화. 다 읽은 항목은 "학습 완료"를 눌러 표시하세요 (브라우저에 저장).</p>
+  <div class="rm" id="rm"></div>
+  <div class="card" id="skInfo"><span class="muted">← 왼쪽(위) 로드맵에서 항목을 고르세요.</span></div>
+  <div class="bar"><i id="rmBar"></i></div><div class="muted" id="rmTxt"></div>
+</section>
+
+<section id="structure">
+  <h2>4. 구조: 변전소에서 고객까지 (단선도 Single-Line Diagram)</h2>
+  <p>실제 계통은 3상이지만, 운영 화면과 설계 도면은 보통 <b>단선도(SLD, single-line diagram)</b>로 그립니다. 설비를 클릭해 보세요. 실선 = 전력, 점선 = 통신(감시·제어).</p>
+  <div class="card">
+  <svg class="sld chart" viewBox="0 0 1000 330" role="img" aria-label="배전계통 단선도">
+    <!-- comm -->
+    <g class="eq" data-k="center"><rect class="box" x="560" y="6" width="210" height="34" rx="8"/><text x="665" y="28" text-anchor="middle">ADMS / DAS 운영센터</text></g>
+    <path class="flow data" d="M600 40 L600 60 L400 60 L400 70"/>
+    <path class="flow data" d="M640 40 L640 70"/>
+    <path class="flow data" d="M730 40 L790 120"/>
+    <!-- transmission + MTr -->
+    <path class="wire" d="M10 90 L80 90"/><text class="lbl" x="10" y="80">154kV 송전</text>
+    <g class="eq" data-k="mtr"><circle cx="98" cy="90" r="17" fill="none" stroke="var(--fg)" stroke-width="2"/><circle cx="120" cy="90" r="17" fill="none" stroke="var(--fg)" stroke-width="2"/><path d="M90 118 l40 -14" stroke="var(--warn)" stroke-width="2"/><text class="lbl" x="70" y="132">MTr+OLTC</text></g>
+    <path class="wire" d="M137 90 L160 90"/>
+    <g class="eq" data-k="bus"><rect x="160" y="60" width="8" height="60" fill="var(--fg)"/><text class="lbl" x="150" y="54">22.9kV 모선</text></g>
+    <path class="wire" d="M168 90 L200 90"/>
+    <g class="eq" data-k="cb"><rect class="cls" x="200" y="80" width="22" height="20"/><text class="lbl" x="188" y="122">CB+OCR</text></g>
+    <path class="wire" d="M222 90 L388 90"/>
+    <text class="lbl" x="250" y="82">배전선로 D/L #1 (22.9kV-Y)</text>
+    <g class="eq" data-k="rec"><rect class="cls" x="388" y="80" width="24" height="20" rx="4"/><text class="lbl" x="372" y="122">리클로저</text></g>
+    <path class="wire" d="M412 90 L628 90"/>
+    <g class="eq" data-k="sw"><rect class="cls" x="628" y="80" width="22" height="20"/><text class="lbl" x="606" y="122">자동화개폐기</text></g>
+    <path class="wire" d="M650 90 L700 90"/>
+    <g class="eq" data-k="svr"><circle cx="712" cy="90" r="12" fill="none" stroke="var(--fg)" stroke-width="2"/><circle cx="728" cy="90" r="12" fill="none" stroke="var(--fg)" stroke-width="2"/><text class="lbl" x="706" y="122">SVR</text></g>
+    <path class="wire" d="M740 90 L900 90"/>
+    <g class="eq" data-k="tie"><rect class="opn" x="900" y="80" width="22" height="20"/><text class="lbl" x="880" y="122">연계점(상시개방)</text></g>
+    <path class="wire" d="M922 90 L995 90"/><text class="lbl" x="930" y="80">D/L #2</text>
+    <!-- big PV -->
+    <path class="wire" d="M790 90 L790 160"/>
+    <g class="eq" data-k="dgcb"><rect class="cls" x="780" y="160" width="20" height="18"/></g>
+    <path class="wire" d="M790 178 L790 205"/>
+    <g class="eq" data-k="pvplant"><rect class="box" x="735" y="205" width="110" height="40" rx="6"/><text x="790" y="230" text-anchor="middle">☀️ 태양광 발전소</text></g>
+    <text class="lbl" x="805" y="173">연계 차단기</text>
+    <!-- pole tr + LV -->
+    <path class="wire" d="M500 90 L500 150"/>
+    <g class="eq" data-k="ptr"><circle cx="500" cy="162" r="12" fill="none" stroke="var(--fg)" stroke-width="2"/><circle cx="500" cy="180" r="12" fill="none" stroke="var(--ac2)" stroke-width="2"/><text class="lbl" x="518" y="168">주상변압기</text><text class="lbl" x="518" y="182">22.9kV→220/380V</text></g>
+    <path class="wire lv" d="M500 192 L500 250 M330 250 L680 250"/>
+    <text class="lbl" x="330" y="242">저압선(LV) 3상4선</text>
+    <g class="eq" data-k="home"><rect class="box" x="340" y="262" width="80" height="34" rx="6"/><text x="380" y="284" text-anchor="middle">🏠 고객</text></g>
+    <path class="wire lv" d="M380 250 L380 262"/>
+    <g class="eq" data-k="ami"><rect class="box" x="430" y="262" width="70" height="34" rx="6"/><text x="465" y="284" text-anchor="middle">📟 AMI</text></g>
+    <path class="wire lv" d="M465 250 L465 262"/>
+    <g class="eq" data-k="roofpv"><rect class="box" x="510" y="262" width="80" height="34" rx="6"/><text x="550" y="284" text-anchor="middle">☀️ 지붕PV</text></g>
+    <path class="wire lv" d="M550 250 L550 262"/>
+    <g class="eq" data-k="ev"><rect class="box" x="600" y="262" width="80" height="34" rx="6"/><text x="640" y="284" text-anchor="middle">🚗 EV·ESS</text></g>
+    <path class="wire lv" d="M640 250 L640 262"/>
+    <g class="eq" data-k="frtu"><rect class="box" x="560" y="140" width="100" height="30" rx="6"/><text x="610" y="160" text-anchor="middle">FRTU·FI</text></g>
+    <path class="flow data" d="M640 100 L640 140"/>
+    <text class="lbl" x="10" y="320">■ 닫힘(Closed)  □ 열림(Open) — 단선도 관례: 채운 사각형 = 투입, 빈 사각형 = 개방</text>
+  </svg>
+  <div id="sldInfo" class="note">설비를 클릭하세요.</div>
+  </div>
+  <h3>배전 운영의 핵심 원칙 3가지</h3>
+  <div class="grid">
+    <div class="card"><b>방사상 운영 (Radial operation)</b><p class="muted">물리적으로는 이웃 선로와 <b>연계점(Tie switch)</b>으로 이어진 그물 모양이지만, 평소엔 연계점을 <b>열어 두어</b> 나무(tree) 구조로 운영합니다. 보호계전이 단순해지고 고장전류가 한 방향으로만 흐르기 때문. → 그래프로 보면 <b>"스위치 상태에 따라 모양이 바뀌는 숲(forest)"</b>.</p></div>
+    <div class="card"><b>다분할 · 다연계</b><p class="muted">선로를 개폐기로 여러 구간(section)으로 나누고(분할), 구간마다 다른 선로와 이어지는 연계점을 둡니다(연계). 고장 시 그 구간만 잘라내고 나머지는 이웃 선로로 돌려 공급 → 정전 범위 최소화.</p></div>
+    <div class="card"><b>22.9kV-Y 다중접지</b><p class="muted">3상 4선식 Y결선, 중성선을 여러 지점에서 접지. 단상 부하(주상변압기 1대)를 상-중성선 사이(13.2kV)에 걸 수 있어 경제적이지만, <b>3상 불평형</b>과 지락 보호(OCGR) 설계를 신경써야 합니다.</p></div>
+  </div>
+</section>
+
+<section id="basics">
+  <h2>5. 전기 기초 계산기: 3상 전력 · 단위법(per-unit) · 전압강하</h2>
+  <p>배전 코드에서 가장 많이 틀리는 곳이 <b>단위</b>입니다. kW vs kVA, 선간전압 vs 상전압, Ω vs pu. 숫자를 바꿔 직접 감을 잡으세요.</p>
+  <div class="two">
+    <div class="card">
+      <h3 style="margin-top:0">① 3상 전력 & 페이저(Phasor)</h3>
+      <div class="calc">
+        <label>선간전압 V<sub>LL</sub> [kV]<input type="number" id="c3V" value="22.9" step="0.1"></label>
+        <label>선전류 I [A]<input type="number" id="c3I" value="200" step="10"></label>
+        <label>역률 PF <input type="range" id="c3pf" min="0.5" max="1" step="0.01" value="0.9"><span id="c3pfT"></span></label>
+        <label>전류 위상<select id="c3lag"><option value="1">지상(lagging, 유도성 부하)</option><option value="-1">진상(leading, 용량성)</option></select></label>
+      </div>
+      <div class="kv" id="c3out"></div>
+      <svg class="chart" viewBox="0 0 300 200" id="phasor" style="max-width:320px"></svg>
+      <p class="muted">S = √3 · V<sub>LL</sub> · I, P = S·PF, Q = S·sinθ. 상전압 V<sub>LN</sub> = V<sub>LL</sub>/√3 (22.9kV → 13.22kV).</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">② 단위법(per-unit) 변환기</h3>
+      <div class="calc">
+        <label>기준 용량 S<sub>base</sub> [MVA]<input type="number" id="puS" value="10"></label>
+        <label>기준 전압 V<sub>base</sub> [kV, 선간]<input type="number" id="puV" value="22.9" step="0.1"></label>
+        <label>선로 R [Ω/km]<input type="number" id="puR" value="0.182" step="0.001"></label>
+        <label>선로 X [Ω/km]<input type="number" id="puX" value="0.391" step="0.001"></label>
+        <label>길이 [km]<input type="number" id="puL" value="8" step="0.5"></label>
+        <label>측정 전압 [kV]<input type="number" id="puM" value="23.6" step="0.1"></label>
+      </div>
+      <div class="kv" id="puOut"></div>
+      <p class="muted">Z<sub>base</sub> = V<sub>base</sub>² / S<sub>base</sub>, I<sub>base</sub> = S<sub>base</sub> / (√3·V<sub>base</sub>). pu로 바꾸면 변압기 양쪽 전압이 달라도 한 회로처럼 계산할 수 있습니다. (선로 R/X 값은 학습용 예시)</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">③ 전압강하/상승 근사식 ΔV ≈ (R·P + X·Q) / V²</h3>
+    <div class="row">
+      <label>유효전력 P <input type="range" id="dvP" min="-10" max="10" step="0.5" value="4"> <b id="dvPT"></b></label>
+      <label>무효전력 Q <input type="range" id="dvQ" min="-5" max="5" step="0.5" value="1.5"> <b id="dvQT"></b></label>
+      <label>선로 길이 <input type="range" id="dvL" min="1" max="30" step="1" value="10"> <b id="dvLT"></b></label>
+    </div>
+    <div class="stat" id="dvOut"></div>
+    <p class="muted">P가 <b>음수</b>(= 말단에서 태양광이 역송)면 ΔV가 음수 → 말단 전압이 <b>상승</b>합니다. 이때 인버터가 Q를 음수(무효전력 흡수)로 내면 X·Q 항이 상승을 상쇄합니다 — 이것이 <b>Volt-VAR 제어</b>의 원리. 배전선로는 R/X 비가 커서 송전선보다 P가 전압에 미치는 영향이 큽니다.</p>
+  </div>
+</section>
+
+<section id="voltage">
+  <h2>6. 전압·조류 시뮬레이터: 태양광이 선로 전압을 올리는 이유</h2>
+  <p>22.9kV 선로 하나를 10개 구간으로 나누고 <b>Backward/Forward Sweep(BFS)</b> 조류계산을 브라우저에서 직접 돌립니다. 아래 <a href="#code">실전 코드</a>의 Python 구현과 같은 알고리즘입니다. 부하는 10개 지점에 균등(역률 0.95 지상), 선로 임피던스는 0.182+j0.391 Ω/km(학습용 예시), 허용전류는 400A로 가정합니다.</p>
+  <div class="card">
+    <div class="row">
+      <button class="btn" data-pre="noon">☀️ 봄 낮 경부하</button>
+      <button class="btn" data-pre="peak">🌆 저녁 피크</button>
+      <button class="btn" data-pre="vv">🧭 낮 + Volt-VAR</button>
+      <button class="btn pri" id="hcBtn">호스팅 용량 계산</button>
+    </div>
+    <div class="row">
+      <label>선로 길이 <input type="range" id="vLen" min="4" max="30" step="1" value="12"> <b id="vLenT"></b></label>
+      <label>부하 합계 <input type="range" id="vLoad" min="0" max="10" step="0.5" value="6"> <b id="vLoadT"></b></label>
+      <label>송출전압(OLTC) <input type="range" id="vSend" min="0.95" max="1.05" step="0.005" value="1.02"> <b id="vSendT"></b></label>
+    </div>
+    <div class="row">
+      <label>태양광 용량 <input type="range" id="vPv" min="0" max="15" step="0.5" value="4"> <b id="vPvT"></b></label>
+      <label>연계 위치 <input type="range" id="vPos" min="1" max="10" step="1" value="10"> <b id="vPosT"></b></label>
+      <label>인버터 무효전력 모드 <select id="vMode"><option value="pf1">역률 1 (P만 출력)</option><option value="fpf">고정역률 0.95 (흡수)</option><option value="vv">Volt-VAR 곡선</option></select></label>
+    </div>
+    <div class="stat" id="vStat"></div>
+    <svg class="chart" viewBox="0 0 720 260" id="vChart"></svg>
+    <div class="legend"><span><i style="background:var(--ac)"></i>전압 프로파일 (pu)</span><span><i style="background:var(--bad)"></i>허용범위 경계 0.95 / 1.05 pu (학습용)</span><span><i style="background:var(--ac2)"></i>순방향 조류</span><span><i style="background:var(--warn)"></i>역조류</span></div>
+    <svg class="chart" viewBox="0 0 720 130" id="fChart"></svg>
+    <div id="hcOut" class="note" style="display:none"></div>
+  </div>
+  <div class="note">관찰 포인트: ① 태양광을 <b>선로 끝</b>에 둘수록 전압이 더 오릅니다(임피던스가 누적되므로). ② 송출전압을 높게 잡은 채(저녁 피크 대비) 낮이 되면 과전압이 쉽게 납니다 — 그래서 OLTC/SVR 탭 제어와 DER 제어를 <b>함께</b> 최적화하는 VVO가 필요합니다. ③ Volt-VAR를 켜면 같은 PV 용량에서 전압이 내려가 <b>호스팅 용량이 늘어나는</b> 대신 무효전력이 늘어 손실·전류가 약간 증가합니다.</div>
+  <div class="note warn">허용범위 0.95~1.05 pu는 학습용 단순화입니다. 실제로는 저압 고객 단자 기준(220V ±13V, 380V ±38V)을 지키도록 주상변압기 탭·저압선 전압강하까지 고려해 특고압 측 운영 범위를 정합니다.</div>
+</section>
+
+<section id="protection">
+  <h2>7. 보호협조(Protection Coordination): 누가 먼저 끊을 것인가</h2>
+  <p>고장(단락·지락)이 나면 <b>고장 지점에 가장 가까운 상위 보호기기 하나만</b> 동작해야 정전 범위가 최소가 됩니다. 이를 위해 하위 기기가 상위 기기보다 일정 시간(<b>CTI, Coordination Time Interval</b>, 흔히 0.2~0.4초) 먼저 동작하도록 <b>반한시(inverse-time) 곡선</b>을 맞춥니다. 아래는 <b>IEC 60255 표준 곡선</b>(SI/VI/EI)으로 그린 TCC(Time-Current Characteristic)이며, 한전 실제 정정값·곡선이 아닙니다.</p>
+  <div class="card">
+    <div class="two">
+      <div><b style="color:var(--ac2)">하위: 선로 리클로저 / 계전기</b>
+        <div class="row"><label>Pickup <input type="range" id="pDnP" min="50" max="600" step="10" value="200"> <b id="pDnPT"></b></label></div>
+        <div class="row"><label>TMS <input type="range" id="pDnT" min="0.05" max="1" step="0.01" value="0.10"> <b id="pDnTT"></b></label>
+        <select id="pDnC"><option>SI</option><option>VI</option><option>EI</option></select></div></div>
+      <div><b style="color:var(--ac)">상위: 변전소 CB 과전류계전기(OCR)</b>
+        <div class="row"><label>Pickup <input type="range" id="pUpP" min="100" max="1200" step="10" value="400"> <b id="pUpPT"></b></label></div>
+        <div class="row"><label>TMS <input type="range" id="pUpT" min="0.05" max="1" step="0.01" value="0.15"> <b id="pUpTT"></b></label>
+        <select id="pUpC"><option>SI</option><option>VI</option><option>EI</option></select></div></div>
+    </div>
+    <div class="row"><label>고장전류 <input type="range" id="pIf" min="300" max="8000" step="100" value="2000" style="width:220px"> <b id="pIfT"></b></label>
+      <label>CTI 기준 <select id="pCti"><option>0.2</option><option selected>0.3</option><option>0.4</option></select> s</label>
+      <label>최대 고장전류(스캔 상한) <input type="range" id="pMax" min="1000" max="10000" step="500" value="6000"> <b id="pMaxT"></b></label></div>
+    <div class="stat" id="pStat"></div>
+    <svg class="chart" viewBox="0 0 720 340" id="tcc"></svg>
+    <p class="muted">t = TMS × k / ((I/I<sub>p</sub>)<sup>α</sup> − 1). SI: k=0.14, α=0.02 / VI: 13.5, 1 / EI: 80, 2. 빨간 음영 = 상·하위 간격이 CTI보다 작은 고장전류 구간(협조 실패). 기본값에서 고장전류를 4000A 이상으로 올려 보세요.</p>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card"><b>재폐로 (Auto-reclosing)</b><p class="muted">가공선 고장의 상당수는 나뭇가지·새·낙뢰 같은 <b>일시 고장</b>이라, 리클로저는 차단 후 자동으로 다시 투입해 봅니다. 몇 번 시도해도 고장이 남으면 <b>Lockout</b>(영구 개방). 빠른 곡선(fast)으로 먼저 끊어 하위 퓨즈를 살리는 <b>fuse-saving</b> 전략도 있습니다.</p></div>
+    <div class="card"><b>OCR vs OCGR</b><p class="muted">OCR(과전류계전기)은 상 단락, OCGR(지락과전류계전기)은 잔류전류(3I₀)로 지락을 봅니다. 다중접지 계통이라 정상 상태에도 불평형 전류가 흐르므로 OCGR pickup을 불평형보다 높게 잡아야 합니다.</p></div>
+    <div class="card"><b>DER가 바꾸는 보호</b><p class="muted"><b>Protection blinding</b>: 고장점과 변전소 사이 DER가 고장전류를 일부 대신 공급해 상위 계전기가 보는 전류가 줄어 늦게/안 끊김. <b>Sympathetic tripping</b>: 인접 선로 고장인데 내 선로 DER의 역방향 고장전류로 건전 선로가 끊김. 인버터 DER은 고장전류가 정격의 1~2배 수준으로 작아 기존 과전류 원리만으로는 검출이 어려워집니다.</p></div>
+    <div class="card"><b>단독운전 방지 (Anti-islanding)</b><p class="muted">선로가 끊겼는데 DER가 계속 발전하면 작업자 감전·재폐로 시 비동기 투입 위험. DER 인버터는 전압·주파수 이상이나 능동 검출 기법으로 정해진 시간 안에 정지해야 합니다(IEEE 1547, 국내 연계기술기준).</p></div>
+  </div>
+</section>
+
+<section id="flisr">
+  <h2>8. FLISR 시뮬레이터: 고장 구간 자동 분리 · 복구</h2>
+  <p><b>FLISR (Fault Location, Isolation & Service Restoration)</b>은 ADMS의 대표 기능입니다. 아래는 D/L #1과 D/L #2가 상시개방 연계점(TIE)으로 이어진 구조입니다. <b>구간(선)을 클릭해 고장을 넣고</b> "다음 단계"를 눌러 보세요. 각 구간 아래 숫자는 고객 수 / 부하(MW)입니다.</p>
+  <div class="card">
+    <svg class="fl chart" viewBox="0 0 1000 170" id="flSvg"></svg>
+    <div class="row">
+      <button class="btn pri" id="flNext">다음 단계 ▶</button>
+      <button class="btn" id="flAuto">자동 재생</button>
+      <button class="btn" id="flReset">초기화</button>
+      <label>상대 선로 여유용량 <input type="range" id="flCap" min="0" max="6" step="0.5" value="4"> <b id="flCapT"></b></label>
+    </div>
+    <div class="stat" id="flStat"></div>
+    <div class="log" id="flLog"></div>
+  </div>
+  <div class="note">개발자 관점에서 FLISR은 <b>그래프 알고리즘 + 상태 머신 + 안전 제어</b>입니다: ① 토폴로지에서 "고장전류가 지나간 개폐기(FI 표시)"의 경계를 찾고(고장 구간 탐지), ② 경계 개폐기 개방(분리), ③ 상위 구간 재투입, ④ 하위 건전 구간은 연계점 투입으로 이웃 선로에서 공급하되 <b>여유용량·전압 제약</b>을 조류계산으로 확인합니다. 여유용량 슬라이더를 낮춰 보면 일부 구간만 복구하는 <b>부하 분할</b>이 일어납니다.</div>
+</section>
+
+<section id="apps">
+  <h2>9. 운영 애플리케이션: ADMS 안에는 무엇이 있나</h2>
+  <p>카드를 펼쳐 입력 → 계산 → 출력과 개발 시 주의점을 보세요. 대부분 <b>"토폴로지 처리 → 상태추정 → 조류계산"</b>이라는 공통 파이프라인 위에 올라갑니다.</p>
+  <svg class="chart" viewBox="0 0 900 120" style="max-width:900px">
+    <g class="node"><rect x="5" y="35" width="150" height="50" rx="8"/><text x="80" y="58" text-anchor="middle">SCADA/FRTU 계측</text><text class="s" x="80" y="75" text-anchor="middle">V, I, P, Q, 개폐 상태</text></g>
+    <g class="node"><rect x="185" y="35" width="150" height="50" rx="8"/><text x="260" y="58" text-anchor="middle">토폴로지 처리</text><text class="s" x="260" y="75" text-anchor="middle">스위치→버스/섬</text></g>
+    <g class="node"><rect x="365" y="35" width="150" height="50" rx="8"/><text x="440" y="58" text-anchor="middle">상태추정 (DSSE)</text><text class="s" x="440" y="75" text-anchor="middle">+ AMI·의사계측</text></g>
+    <g class="node"><rect x="545" y="35" width="150" height="50" rx="8"/><text x="620" y="58" text-anchor="middle">조류계산 (OPF)</text><text class="s" x="620" y="75" text-anchor="middle">현재·예측 시점</text></g>
+    <g class="node"><rect x="725" y="10" width="170" height="100" rx="8"/><text x="810" y="35" text-anchor="middle">응용 기능</text><text class="s" x="810" y="55" text-anchor="middle">FLISR · VVO/CVR</text><text class="s" x="810" y="72" text-anchor="middle">재구성 · 호스팅용량</text><text class="s" x="810" y="89" text-anchor="middle">DER 제어 · 단락해석</text></g>
+    <path class="flow data" d="M155 60 L185 60 M335 60 L365 60 M515 60 L545 60 M695 60 L725 60"/>
+  </svg>
+  <details><summary>토폴로지 처리 (Topology Processing / Network Tracing)</summary><p>입력: 설비 연결관계(CIM ConnectivityNode/Terminal) + 실시간 개폐 상태. 출력: 전기적으로 연결된 섬(island), 각 고객/변압기의 공급 경로(어느 변전소·어느 D/L·어느 상). 개발 포인트: 수십만 노드의 그래프를 스위치 변경 때마다 <b>증분(incremental)</b>으로 갱신, 루프(연계점 동시 투입) 검출, "평상시 상태(normalOpen)"와 "현재 상태(open)" 구분.</p></details>
+  <details><summary>배전 상태추정 (DSSE, Distribution State Estimation)</summary><p>송전 계통과 달리 배전은 계측점이 매우 적어 <b>관측 불가(unobservable)</b> 구간이 많습니다. 그래서 AMI 데이터, 부하 프로파일, 계약전력 기반 <b>의사계측(pseudo-measurement)</b>을 섞어 가중최소자승(WLS) 등으로 추정합니다. 잘못된 계측(bad data) 검출과 시간 동기화가 품질을 좌우합니다.</p></details>
+  <details><summary>조류계산 (Power Flow / Load Flow)</summary><p>방사상 배전에는 <b>BFS</b>(이 페이지 시뮬레이터)가 빠르고 단순, 약간의 루프나 PV 모선이 있으면 <b>Newton-Raphson</b>, 불평형 3상은 상별(abc) 모델의 <b>3상 불평형 조류계산</b>이 필요합니다. 배전은 R/X 비가 커서 송전용 Fast-Decoupled 법이 잘 수렴하지 않을 수 있습니다.</p></details>
+  <details><summary>FLISR (고장 탐지·분리·복구)</summary><p>입력: 보호기기 동작 신호, FI(고장표시기), 토폴로지. 출력: 개폐 조작 순서(switching sequence). 개발 포인트: 조작 순서의 <b>안전 검증</b>(병렬 루프 투입 금지, 여유용량), 통신 실패 시 대안, 운전원 승인 모드 vs 완전 자동 모드, 감사 로그.</p></details>
+  <details><summary>VVO / CVR (전압·무효전력 최적화 / 보존전압저감)</summary><p>OLTC·SVR 탭, 커패시터 뱅크, DER 인버터 Q를 조정해 <b>손실 최소화</b> 또는 허용범위 안에서 전압을 낮춰 <b>소비 절감(CVR)</b>. 탭 조작 횟수(설비 수명) 제약, 이산 변수(탭 위치)가 있는 혼합정수 최적화 문제입니다.</p></details>
+  <details><summary>계통 재구성 (Network Reconfiguration)</summary><p>방사상 구조를 유지하면서 어떤 개폐기를 열고 닫을지 바꿔 손실 최소화·부하 균등화·작업 정전 최소화. 그래프 관점에선 "신장 트리(spanning tree) 중 최적 찾기"라 조합 폭발 → 휴리스틱(branch exchange 등)·메타휴리스틱 사용.</p></details>
+  <details><summary>호스팅 용량 · DER 관리 (DERMS)</summary><p>선로별 추가 연계 가능 용량 산정(전압·열용량·보호 제약), DER 출력제어·Volt-VAR 설정값 배포, 혼잡 시 유연접속(flexible connection) 제어. 시장·VPP 쪽 내용은 <a href="../distributed-energy/index.html">DER 페이지</a> 참고.</p></details>
+</section>
+
+<section id="data">
+  <h2>10. 데이터 모델 · 통신 프로토콜</h2>
+  <h3>CIM (Common Information Model) — 배전 소프트웨어의 공용어</h3>
+  <p>IEC TC57이 만든 전력 설비·운영 정보 모델. <b>IEC 61970</b>(EMS·송전 중심 기본 모델, 61970-301), <b>IEC 61968</b>(배전 관리 확장·시스템 간 메시지), <b>IEC 62325</b>(시장). 핵심 아이디어는 설비를 서로 직접 연결하지 않고 <b>Equipment → Terminal → ConnectivityNode</b>로 연결하는 것 — 이 덕분에 개폐기 상태가 바뀌어도 모델은 그대로 두고 토폴로지만 다시 계산할 수 있습니다. (<a href="#code">실전 코드</a>의 CIM·토폴로지 탭 참고)</p>
+  <div class="tblwrap"><table>
+    <tr><th>프로토콜/표준</th><th>어디서</th><th>특징</th><th>개발 시 포인트</th></tr>
+    <tr><td><b>DNP3</b> (IEEE 1815)</td><td>운영센터 ↔ FRTU·RTU·리클로저</td><td>북미 계열 SCADA 표준. 이벤트 보고(unsolicited), 타임스탬프, 품질 플래그(quality flags)</td><td>정적 데이터 vs 이벤트 버퍼, 클래스 0/1/2/3 폴링, Secure Authentication</td></tr>
+    <tr><td><b>IEC 60870-5-101/104</b></td><td>원격소 ↔ 제어센터</td><td>유럽·국제 계열 텔레컨트롤. 104는 TCP/IP</td><td>ASDU 타입, 공통주소(CA)/정보객체주소(IOA) 매핑 관리</td></tr>
+    <tr><td><b>IEC 61850</b></td><td>변전소 자동화(SA), 점점 배전·DER로 확장</td><td>객체지향 데이터 모델(LN: XCBR, MMXU…) + MMS, GOOSE(고속 P2P), SV</td><td>SCL(SCD/ICD) 파일 파싱, 논리노드 명명 규칙</td></tr>
+    <tr><td><b>Modbus / SunSpec</b></td><td>인버터·계량기 현장 통신</td><td>단순 레지스터 읽기/쓰기. SunSpec이 인버터 레지스터 맵 표준화</td><td>엔디안·스케일팩터(SF) 레지스터, 폴링 주기</td></tr>
+    <tr><td><b>IEEE 2030.5</b> (SEP 2.0)</td><td>유틸리티 ↔ DER(인버터·집합자원)</td><td>REST/HTTPS 기반, DER 제어 스케줄·곡선 배포</td><td>PKI 인증서 관리, 이벤트 스케줄 충돌 해결</td></tr>
+    <tr><td><b>IEC 62351</b></td><td>위 프로토콜들의 보안</td><td>TLS, 인증, 역할기반 접근제어(RBAC), 키 관리</td><td>레거시 장비와의 호환, 인증서 수명주기</td></tr>
+  </table></div>
+  <h3>그 밖에 꼭 다루게 될 데이터</h3>
+  <div class="grid">
+    <div class="card"><b>GIS 설비 데이터</b><p class="muted">전주·선로·개폐기·변압기의 위치와 연결. <b>현장과 GIS가 다른 경우</b>(미반영 공사, 상 정보 오류)가 흔해 데이터 검증 파이프라인이 필수.</p></div>
+    <div class="card"><b>시계열 (Time-series)</b><p class="muted">SCADA 수초 단위, AMI 15분 단위 등 해상도가 다른 데이터를 정렬. 타임스탬프 기준(장치 시각 vs 수신 시각), 시간대(KST/UTC), 결측·품질 플래그 처리.</p></div>
+    <div class="card"><b>고객–변압기–상 매핑</b><p class="muted">어느 고객이 어느 주상변압기의 어느 상에 붙어 있는지. 불평형 해석과 정전 고객 산정(OMS)의 기반. AMI 전압 상관분석으로 오류를 찾기도 합니다.</p></div>
+    <div class="card"><b>설비 정격·정정값</b><p class="muted">선로 허용전류, 변압기 용량, 계전기 pickup/TMS, 리클로저 시퀀스. 조류·보호 계산의 입력이자 변경이력 관리 대상.</p></div>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>11. 시스템 아키텍처: SCADA · DAS · ADMS · DERMS · OMS</h2>
+  <div class="tblwrap"><table>
+    <tr><th>시스템</th><th>한 줄 정의</th><th>대표 기능</th></tr>
+    <tr><td><b>SCADA</b></td><td>원격 감시·제어 인프라</td><td>계측 수집, 알람, 원격 개폐 명령(Select-Before-Operate)</td></tr>
+    <tr><td><b>DAS</b> (배전자동화)</td><td>배전 개폐기를 원격 감시·제어하는 SCADA형 시스템</td><td>FRTU 통신, 고장 구간 표시, 원격 조작</td></tr>
+    <tr><td><b>DMS</b></td><td>배전 해석·최적화 애플리케이션</td><td>조류계산, 상태추정, VVO, FLISR, 재구성</td></tr>
+    <tr><td><b>OMS</b></td><td>정전 관리</td><td>고객 신고·AMI 정전 신호 → 정전 범위 추론, 작업 지시, 신뢰도 지수(SAIDI/SAIFI)</td></tr>
+    <tr><td><b>ADMS</b></td><td>SCADA + DMS + OMS 통합 플랫폼</td><td>단일 모델(CIM) 위에서 감시·해석·제어</td></tr>
+    <tr><td><b>DERMS</b></td><td>DER 관리 시스템</td><td>DER 감시·출력제어·무효전력 설정, 집합자원(VPP) 연계</td></tr>
+    <tr><td><b>GIS / AMI·MDMS</b></td><td>설비 지도 / 스마트미터 데이터 관리</td><td>네트워크 모델 원천 / 전압·사용량·정전 이벤트</td></tr>
+  </table></div>
+  <div class="note">소프트웨어 엔지니어링 관점의 핵심 요구사항: <b>고가용성</b>(이중화·Hot standby), <b>실시간성</b>(수초 내 화면 반영), <b>모델 버전 관리</b>(계통 변경 이력, 미래 시점 모델), <b>제어 안전</b>(인터록, 2단계 명령, 권한), <b>사이버보안</b>(망분리, IEC 62351), <b>시뮬레이션 환경</b>(운영 모델 복제본으로 훈련·검증).</div>
+</section>
+
+<section id="code">
+  <h2>12. 실전 코드: 직접 계산해 보기</h2>
+  <p class="muted">아래 출력은 Python 3.14 + pandapower 3.5.6 + OpenDSSDirect.py로 실제 실행한 결과입니다. 같은 4구간 선로(구간당 2km, 0.182+j0.391 Ω/km, 말단 태양광 3MW)를 세 가지 방법으로 풀어 <b>결과가 일치</b>하는지 확인합니다.</p>
+  <div class="codebox" data-cb>
+    <div class="tabs"><button class="on" data-t="0">BFS 직접 구현</button><button data-t="1">pandapower</button><button data-t="2">OpenDSS</button><button data-t="3">보호협조(TCC)</button><button data-t="4">토폴로지 처리</button><button data-t="5">CIM XML</button><button class="cp">📋 복사</button></div>
+    <div data-p="0"><pre><code># 방사상 배전선로 Backward/Forward Sweep 조류계산 (단상 등가, per-unit)
+import cmath
+
+V_BASE_KV, S_BASE_MVA = 22.9, 10.0
+Z_BASE = V_BASE_KV**2 / S_BASE_MVA            # 52.441 Ω
+
+# 구간(from→to): 길이 2km, 선로 임피던스 0.182+j0.391 Ω/km (예시값)
+z_km = complex(0.182, 0.391)
+lines = [(0, 1, 2.0), (1, 2, 2.0), (2, 3, 2.0), (3, 4, 2.0)]
+z = {to: z_km * km / Z_BASE for _, to, km in lines}   # pu
+parent = {to: fr for fr, to, _ in lines}
+
+# 부하(+)와 태양광(-) [MW, Mvar] → pu
+load = {1: (1.5, 0.5), 2: (1.5, 0.5), 3: (1.0, 0.3), 4: (1.0, 0.3)}
+pv   = {4: 3.0}                                        # 말단 태양광 3MW
+S = {b: complex(p - pv.get(b, 0), q) / S_BASE_MVA for b, (p, q) in load.items()}
+
+V = {b: 1.0 + 0j for b in range(5)}
+for it in range(1, 50):
+    I_inj = {b: (S[b] / V[b]).conjugate() for b in S}       # 1) 부하 전류
+    I_br = {}
+    for b in sorted(S, reverse=True):                         # 2) backward: 말단→전원
+        I_br[b] = I_inj[b] + sum(I_br[c] for c, p in parent.items() if p == b)
+    newV = {0: 1.0 + 0j}
+    for b in sorted(S):                                       # 3) forward: 전원→말단
+        newV[b] = newV[parent[b]] - z[b] * I_br[b]
+    err = max(abs(newV[b] - V[b]) for b in V)
+    V = newV
+    if err &lt; 1e-8:
+        break
+
+print(f"수렴: {it}회 반복")
+for b in range(5):
+    print(f"bus{b}: |V| = {abs(V[b]):.4f} pu ({abs(V[b])*V_BASE_KV:.2f} kV), "
+          f"각 = {cmath.phase(V[b])*180/cmath.pi:+.2f}°")
+loss = sum((abs(I_br[b])**2 * z[b].real) for b in I_br) * S_BASE_MVA * 1000
+print(f"선로 손실 = {loss:.1f} kW")</code></pre><pre class="out">수렴: 4회 반복
+bus0: |V| = 1.0000 pu (22.90 kV), 각 = +0.00°
+bus1: |V| = 0.9962 pu (22.81 kV), 각 = -0.11°
+bus2: |V| = 0.9942 pu (22.77 kV), 각 = -0.11°
+bus3: |V| = 0.9940 pu (22.76 kV), 각 = +0.00°
+bus4: |V| = 0.9949 pu (22.78 kV), 각 = +0.19°
+선로 손실 = 9.5 kW</pre></div>
+    <div data-p="1" hidden><pre><code>import pandapower as pp
+
+net = pp.create_empty_network(f_hz=60)
+b = [pp.create_bus(net, vn_kv=22.9, name=f"bus{i}") for i in range(5)]
+pp.create_ext_grid(net, b[0], vm_pu=1.0)                  # 변전소 22.9kV 모선
+for i in range(4):
+    pp.create_line_from_parameters(net, b[i], b[i+1], length_km=2.0,
+        r_ohm_per_km=0.182, x_ohm_per_km=0.391, c_nf_per_km=0, max_i_ka=0.4)
+for i, (p, q) in zip(range(1, 5), [(1.5, .5), (1.5, .5), (1.0, .3), (1.0, .3)]):
+    pp.create_load(net, b[i], p_mw=p, q_mvar=q)
+pp.create_sgen(net, b[4], p_mw=3.0, name="PV")             # 말단 태양광
+
+pp.runpp(net)
+print(net.res_bus[["vm_pu", "va_degree"]].round(4))
+print("손실(kW):", round(net.res_line.pl_mw.sum() * 1000, 1))
+print("선로 부하율(%):", net.res_line.loading_percent.round(1).tolist())</code></pre><pre class="out">    vm_pu  va_degree
+0  1.0000     0.0000
+1  0.9962    -0.1077
+2  0.9942    -0.1066
+3  0.9940     0.0040
+4  0.9949     0.1889
+손실(kW): 9.5
+선로 부하율(%): [16.3, 7.7, 7.4, 12.8]</pre></div>
+    <div data-p="2" hidden><pre><code>import opendssdirect as dss
+
+dss.Text.Command("Clear")
+for cmd in """
+New Circuit.feeder basekV=22.9 pu=1.0 phases=3 bus1=bus0 MVAsc3=1e7
+New Linecode.lc nphases=3 r1=0.182 x1=0.391 r0=0.4 x0=1.2 units=km
+New Line.L1 bus1=bus0 bus2=bus1 linecode=lc length=2 units=km
+New Line.L2 bus1=bus1 bus2=bus2 linecode=lc length=2 units=km
+New Line.L3 bus1=bus2 bus2=bus3 linecode=lc length=2 units=km
+New Line.L4 bus1=bus3 bus2=bus4 linecode=lc length=2 units=km
+New Load.LD1 bus1=bus1 kV=22.9 kW=1500 kvar=500 model=1
+New Load.LD2 bus1=bus2 kV=22.9 kW=1500 kvar=500 model=1
+New Load.LD3 bus1=bus3 kV=22.9 kW=1000 kvar=300 model=1
+New Load.LD4 bus1=bus4 kV=22.9 kW=1000 kvar=300 model=1
+New Generator.PV bus1=bus4 kV=22.9 kW=3000 pf=1 model=1
+Set voltagebases=[22.9]
+Calcvoltagebases
+Solve
+""".strip().splitlines():
+    dss.Text.Command(cmd)
+
+print("Converged:", dss.Solution.Converged())
+for name, pu in zip(dss.Circuit.AllBusNames(), dss.Circuit.AllBusMagPu()[::3]):
+    print(f"{name}: {pu:.4f} pu")
+print(f"Losses: {dss.Circuit.Losses()[0]/1000:.1f} kW")</code></pre><pre class="out">Converged: True
+bus0: 1.0000 pu
+bus1: 0.9962 pu
+bus2: 0.9942 pu
+bus3: 0.9940 pu
+bus4: 0.9949 pu
+Losses: 9.5 kW</pre><p class="muted">⚠️ 파일 이름을 <code>dss.py</code>로 저장하면 <code>opendssdirect</code> 내부의 <code>dss</code> 패키지를 가려 <code>circular import</code> 에러가 납니다. <code>MVAsc3</code>를 작게 주면 변전소 전원 임피던스가 생겨 bus0 전압이 1.0보다 낮아집니다(예: 300MVA → 0.9931pu).</p></div>
+    <div data-p="3" hidden><pre><code># IEC 60255 반한시(Inverse) 특성으로 보호협조(CTI) 점검
+CURVES = {"SI": (0.14, 0.02), "VI": (13.5, 1.0), "EI": (80.0, 2.0)}
+
+def trip_time(i_a, pickup_a, tms, curve="SI"):
+    k, a = CURVES[curve]
+    m = i_a / pickup_a
+    return float("inf") if m &lt;= 1 else tms * k / (m**a - 1)
+
+upstream   = dict(pickup_a=400, tms=0.15, curve="SI")   # 변전소 CB 계전기(OCR)
+downstream = dict(pickup_a=200, tms=0.10, curve="SI")   # 선로 리클로저
+CTI = 0.3                                                # 협조 시간 간격 [s]
+
+for fault in (1000, 2000, 4000, 6000):
+    t_up, t_dn = trip_time(fault, **upstream), trip_time(fault, **downstream)
+    gap = t_up - t_dn
+    print(f"고장전류 {fault:&gt;5} A: 하위 {t_dn:5.2f}s, 상위 {t_up:5.2f}s, "
+          f"간격 {gap:4.2f}s {'OK' if gap &gt;= CTI else 'NG(협조 실패)'}")</code></pre><pre class="out">고장전류  1000 A: 하위  0.43s, 상위  1.14s, 간격 0.71s OK
+고장전류  2000 A: 하위  0.30s, 상위  0.64s, 간격 0.34s OK
+고장전류  4000 A: 하위  0.23s, 상위  0.45s, 간격 0.22s NG(협조 실패)
+고장전류  6000 A: 하위  0.20s, 상위  0.38s, 간격 0.18s NG(협조 실패)</pre></div>
+    <div data-p="4" hidden><pre><code># CIM 스타일 노드-브레이커 모델 → 버스-브랜치(전기적 섬) 토폴로지 처리
+from collections import defaultdict
+
+# (설비, 종류, 연결노드A, 연결노드B, 현재 열림?)
+equipment = [
+    ("CB1",  "Breaker",        "SRC", "CN1", False),
+    ("L1",   "ACLineSegment",  "CN1", "CN2", False),
+    ("SW1",  "LoadBreakSwitch","CN2", "CN3", True),   # 고장 분리로 열림
+    ("L2",   "ACLineSegment",  "CN3", "CN4", False),
+    ("TIE",  "LoadBreakSwitch","CN4", "CN5", False),  # 연계점 투입됨
+    ("L3",   "ACLineSegment",  "CN5", "SRC2", False),
+]
+
+adj = defaultdict(list)
+for name, kind, a, b, is_open in equipment:
+    if not is_open:                       # 닫힌 설비만 연결 간선
+        adj[a].append(b); adj[b].append(a)
+
+def island(start):
+    seen, stack = {start}, [start]
+    while stack:
+        n = stack.pop()
+        for m in adj[n]:
+            if m not in seen:
+                seen.add(m); stack.append(m)
+    return seen
+
+for src in ("SRC", "SRC2"):
+    print(src, "→ 가압 노드:", sorted(island(src)))
+loops = [s for s in ("SRC",) if "SRC2" in island(s)]
+print("두 전원이 한 섬에 연결(루프)?", bool(loops))</code></pre><pre class="out">SRC → 가압 노드: ['CN1', 'CN2', 'SRC']
+SRC2 → 가압 노드: ['CN3', 'CN4', 'CN5', 'SRC2']
+두 전원이 한 섬에 연결(루프)? False</pre></div>
+    <div data-p="5" hidden><pre><code>&lt;!-- CIM(IEC 61970-301 / 61968-11) RDF/XML 발췌: "선로 구간 + 개폐기 + 연결점" --&gt;
+&lt;rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:cim="http://iec.ch/TC57/CIM100#"&gt;
+  &lt;cim:ACLineSegment rdf:ID="_L1"&gt;
+    &lt;cim:IdentifiedObject.name&gt;D/L1 구간1&lt;/cim:IdentifiedObject.name&gt;
+    &lt;cim:Conductor.length&gt;2000&lt;/cim:Conductor.length&gt;   &lt;!-- m --&gt;
+    &lt;cim:ACLineSegment.r&gt;0.364&lt;/cim:ACLineSegment.r&gt;    &lt;!-- Ω (구간 전체) --&gt;
+    &lt;cim:ACLineSegment.x&gt;0.782&lt;/cim:ACLineSegment.x&gt;
+  &lt;/cim:ACLineSegment&gt;
+  &lt;cim:LoadBreakSwitch rdf:ID="_SW1"&gt;
+    &lt;cim:IdentifiedObject.name&gt;자동화개폐기 SW1&lt;/cim:IdentifiedObject.name&gt;
+    &lt;cim:Switch.normalOpen&gt;false&lt;/cim:Switch.normalOpen&gt;  &lt;!-- 평상시 상태 --&gt;
+  &lt;/cim:LoadBreakSwitch&gt;
+  &lt;cim:ConnectivityNode rdf:ID="_CN1"/&gt;
+  &lt;!-- 설비끼리 직접 잇지 않고 Terminal → ConnectivityNode 로 연결 --&gt;
+  &lt;cim:Terminal rdf:ID="_L1_T2"&gt;
+    &lt;cim:Terminal.ConductingEquipment rdf:resource="#_L1"/&gt;
+    &lt;cim:Terminal.ConnectivityNode rdf:resource="#_CN1"/&gt;
+  &lt;/cim:Terminal&gt;
+  &lt;cim:Terminal rdf:ID="_SW1_T1"&gt;
+    &lt;cim:Terminal.ConductingEquipment rdf:resource="#_SW1"/&gt;
+    &lt;cim:Terminal.ConnectivityNode rdf:resource="#_CN1"/&gt;
+  &lt;/cim:Terminal&gt;
+&lt;/rdf:RDF&gt;</code></pre><p class="muted">CIM 버전(네임스페이스 URI)과 클래스/속성 이름은 프로파일(CGMES, CIM16, CIM100 등)에 따라 다릅니다. 실제 교환 파일은 해당 프로파일 문서를 기준으로 검증하세요.</p></div>
+  </div>
+  <p class="muted">pandapower 실행 시 <code>numba cannot be imported…</code> 경고가 나올 수 있는데, 속도만 느릴 뿐 결과에는 영향이 없습니다(<code>pip install numba</code>로 해소).</p>
+</section>
+
+<section id="pitfall">
+  <h2>13. 흔한 함정 & Best Practice</h2>
+  <details open><summary>❌ 단위·기준값 혼동 (kW vs kVA, 선간 vs 상전압, Ω vs pu)</summary><p>22.9kV는 <b>선간전압</b>, 단상 등가 계산은 상전압(13.22kV) 기준입니다. pu 계산에서 S<sub>base</sub>를 3상 기준과 단상 기준으로 섞으면 3배 오차. ✅ 모든 값에 단위를 타입/필드명으로 박아 두고(<code>p_kw</code>, <code>v_ll_kv</code>), 변환은 한 모듈에서만.</p></details>
+  <details><summary>❌ 부호 규약 (Sign convention)</summary><p>"P가 양수"가 부하 소비인지 발전인지, 조류 방향이 from→to인지 도구마다 다릅니다(pandapower 부하=소비 양수, sgen=발전 양수). 역조류 판정 로직이 부호 하나로 뒤집힙니다. ✅ 인터페이스 문서에 부하 규약(load convention)/발전 규약 명시, 경계에서 테스트.</p></details>
+  <details><summary>❌ "배전은 항상 방사상"이라는 가정</summary><p>무정전 부하 절체 중에는 순간적으로 <b>루프(폐루프 절체)</b>가 생기고, 연계점 오조작도 있습니다. BFS는 루프에서 틀린 답을 냅니다. ✅ 토폴로지 처리에서 루프 검출 → 경고 또는 NR 등 다른 해석기로 전환.</p></details>
+  <details><summary>❌ 평상시 상태와 현재 상태 혼동</summary><p>CIM의 <code>Switch.normalOpen</code>은 평상시 운영 상태이고, 실시간 상태는 SCADA 값(또는 <code>SvSwitch</code>)입니다. 정전 범위 계산을 평상시 상태로 하면 절체 중인 선로에서 틀립니다.</p></details>
+  <details><summary>❌ 3상 평형 가정</summary><p>단상 주상변압기, 단상 지붕 태양광, EV 충전 때문에 배전은 <b>상별 불평형</b>이 기본입니다. 평형 단상 등가로는 한 상만 과전압인 상황을 못 봅니다. ✅ 상 정보(A/B/C) 데이터 품질부터 확보, 필요 구간은 3상 불평형 해석.</p></details>
+  <details><summary>❌ 계측값 그대로 신뢰</summary><p>CT/PT 변성비 설정 오류(2차값 그대로 저장), 통신 지연으로 오래된 값, 장치 시계 오차, 품질 플래그 무시. ✅ 품질 플래그·타임스탬프 전파, 범위·변화율 검사, 상태추정의 bad-data 검출.</p></details>
+  <details><summary>❌ 제어 명령의 안전장치 누락</summary><p>개폐 명령은 <b>Select-Before-Operate</b>(선택 후 실행), 인터록(작업 중 구간, 접지 상태), 권한·이중 승인, 명령 타임아웃·재시도 정책을 갖춰야 합니다. "멱등성 없는 재시도"는 현장에서 사고가 됩니다. ✅ 운영 모델과 분리된 시뮬레이터에서 시나리오 테스트.</p></details>
+  <details><summary>❌ 냉간 부하 재투입 (Cold Load Pickup) 무시</summary><p>장시간 정전 후 재투입하면 냉난방·냉장고가 한꺼번에 돌아 평소보다 큰 전류가 흐릅니다. FLISR 여유용량 판단에 평상시 부하만 쓰면 재투입 직후 계전기가 다시 동작할 수 있습니다.</p></details>
+  <details><summary>❌ DER을 "음의 부하"로만 모델링</summary><p>정상 상태 조류엔 괜찮지만, 고장전류 기여·단독운전·Volt-VAR 같은 제어 동작·출력 급변(구름)은 못 봅니다. 해석 목적에 맞는 DER 모델을 고르세요.</p></details>
+  <details><summary>❌ 파일명이 패키지를 가리는 실수</summary><p>OpenDSSDirect 예제를 <code>dss.py</code>로 저장하면 <code>import opendssdirect</code>가 내부적으로 쓰는 <code>dss</code> 패키지 대신 내 파일을 불러 순환 import 에러. 실제로 이 페이지를 만들며 겪었습니다.</p></details>
+</section>
+
+<section id="compare">
+  <h2>14. 비교: 해석 도구 · 언어 생태계</h2>
+  <div class="tblwrap"><table>
+    <tr><th>도구</th><th>라이선스</th><th>강점</th><th>언제 쓰나</th></tr>
+    <tr><td><b>OpenDSS</b> (EPRI)</td><td>오픈소스</td><td>배전 특화, 3상 불평형, 시계열(QSTS)·인버터 제어 모델, 스크립트 언어</td><td>호스팅 용량, DER 연계 연구, 시계열 시뮬레이션</td></tr>
+    <tr><td><b>pandapower</b></td><td>오픈소스(BSD)</td><td>Python/pandas 친화, 조류·단락·최적조류, 3상 불평형 지원</td><td>Python 서비스·데이터 파이프라인에 해석 내장, 프로토타입</td></tr>
+    <tr><td><b>GridLAB-D</b> (PNNL)</td><td>오픈소스</td><td>에이전트 기반, 가전·건물 부하 모델, 시장 연동</td><td>수요반응·부하 행동 연구</td></tr>
+    <tr><td><b>PowerFactory / CYME / Synergi</b></td><td>상용</td><td>검증된 GUI·라이브러리, 보호협조 모듈, 유틸리티 실무 표준</td><td>설계·보호 정정 실무, 인허가용 검토</td></tr>
+    <tr><td><b>PSS/E</b></td><td>상용</td><td>송전 계통 해석 표준</td><td>송전·대규모 연계 검토(배전보다는 송전)</td></tr>
+  </table></div>
+  <h3>직접 구현 vs 라이브러리</h3>
+  <div class="grid">
+    <div class="card"><b>직접 구현 (BFS 등)</b><p class="muted">알고리즘 이해, 초경량·초고속, 특수 제약 반영 쉬움. 대신 3상 불평형·변압기 결선·수렴 실패 처리 등 세부를 다 책임져야 함.</p></div>
+    <div class="card"><b>라이브러리 활용</b><p class="muted">검증된 모델, 빠른 개발. 대신 데이터 변환 계층(CIM ↔ 도구 모델)이 실제 작업의 대부분이 되고, 부호·단위 규약을 도구에 맞춰야 함.</p></div>
+    <div class="card"><b>권장 학습 순서</b><p class="muted">① BFS를 직접 짜서 원리 이해 → ② pandapower/OpenDSS로 같은 문제 검증(이 페이지 코드 탭) → ③ 실제 GIS/CIM 데이터를 변환해 넣는 파이프라인 구축.</p></div>
+  </div>
+</section>
+
+<section id="korea">
+  <h2>15. 한국 배전계통에서 알아둘 것</h2>
+  <div class="tl" id="krTl">
+    <div class="it"><div class="d">22.9kV-Y 다중접지 3상4선식</div><div class="body">국내 특고압 배전의 표준 방식. 저압은 단상 220V, 3상 380V. 배전 설비 운영은 한국전력(KEPCO)이 담당합니다.</div></div>
+    <div class="it"><div class="d">공급전압 유지범위: 220V ±13V, 380V ±38V, 표준주파수 60Hz</div><div class="body">전기사업법 시행규칙의 표준전압·허용오차 기준으로 알려진 값입니다(아래 출처는 해당 표를 인용한 학회 기고문). 코드에 상수로 넣기 전 국가법령정보센터의 현행 별표 원문을 확인하세요.</div></div>
+    <div class="it"><div class="d">1997 — 배전자동화시스템(DAS) 개발</div><div class="body">한전 전력연구원이 개발한 SCADA형 배전자동화. 이후 SDMS·Mi-DAS 등이 나왔으나 대용량 실시간 처리와 비표준 데이터 모델로 인한 상호운용성 한계가 지적되었습니다(학술 논문).</div></div>
+    <div class="it"><div class="d">2017~2025.3 — 차세대 배전망 관리시스템(ADMS, Grid-K) 구축</div><div class="body">보도에 따르면 한전은 2017년부터 약 300억 원을 들여 개발한 차세대 배전망 관리시스템 구축을 2025년 3월 완료했다고 발표했습니다. 양방향 전력흐름·전기품질 실시간 감시, 재생에너지 연계용량 2.3GW 추가 확보, 투자비 절감 등을 기대 효과로 제시했습니다(언론 보도 기준 수치).</div></div>
+    <div class="it unsure"><div class="d">분산형전원 배전계통 연계 기술기준 (한전)</div><div class="body">DER을 배전선로에 연계할 때의 전압·역률·보호·단독운전 방지·연계 용량 요건을 정한 기준. 연계 용량 한도 등은 개정이 잦아(과거 문헌엔 154kV 변전소 뱅크당 20MW 등 구 기준이 인용됨) 반드시 최신 개정본으로 확인해야 합니다.</div></div>
+    <div class="it unsure"><div class="d">배전단 유연접속 (Flexible connection)</div><div class="body">변압기 여유가 있는 변전소의 22.9kV 배전선로에 연계하되 송전망 혼잡 시간에는 출력제어를 우선 받는 조건으로 접속을 허용하는 방식이 정부 자료에 언급됩니다. 세부 운영 기준은 공식 고시 확인 필요.</div></div>
+    <div class="it"><div class="d">2026.11.16 — 전력계통영향평가 제도 시행</div><div class="body">분산에너지법에 따른 제도. 자세한 내용과 출처는 <a href="../distributed-energy/index.html#policy">DER 페이지 정책 타임라인</a> 참고.</div></div>
+  </div>
+  <p class="muted">항목을 클릭하면 펼쳐집니다. "(확인 필요)" 표시는 출처가 오래되었거나 원문을 확인하지 못한 항목입니다.</p>
+</section>
+
+<section id="summary">
+  <h2>16. 요약 · 학습 체크리스트</h2>
+  <div class="grid">
+    <div class="card"><b>물리</b><p class="muted">3상·pu·ΔV≈(RP+XQ)/V². 배전은 R/X가 커서 P가 전압을 크게 움직인다.</p></div>
+    <div class="card"><b>구조</b><p class="muted">방사상 운영 + 상시개방 연계점. 스위치 상태가 곧 토폴로지.</p></div>
+    <div class="card"><b>보호</b><p class="muted">반한시 곡선 + CTI로 "가까운 하나만" 동작. DER가 이 가정을 흔든다.</p></div>
+    <div class="card"><b>소프트웨어</b><p class="muted">CIM 모델 → 토폴로지 처리 → 상태추정 → 조류계산 → FLISR/VVO/DERMS. 제어는 안전이 최우선.</p></div>
+  </div>
+  <div class="card check" id="chk" style="margin-top:14px"></div>
+  <div class="bar"><i id="chkBar"></i></div><div class="muted" id="chkTxt"></div>
+</section>
+
+<section id="quiz">
+  <h2>17. 퀴즈</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+<footer>
+  작성일: 2026-12-16 · 시뮬레이터의 선로 정수·부하·정정값은 학습용 예시이며 실제 한전 설비·정정 기준이 아닙니다.<br>
+  참고 출처:
+  <a href="https://www.ytn.co.kr/_ln/0102_202503071321234402">YTN — 한전 차세대 배전망 관리시스템 구축 완료(2025.3)</a> ·
+  <a href="https://www.koreascience.or.kr/article/JAKO201908662573070.pdf">차세대 배전운영시스템(ADMS) 설계 논문 (KoreaScience)</a> ·
+  <a href="https://koreascience.kr/article/JAKO201707153701826.pdf">전압 유지범위·저압 범위 개정 관련 기고 (KoreaScience)</a> ·
+  <a href="https://koreascience.kr/article/JAKO201413465493614.pdf">분산전원 접속 한계용량 관련 논문 (KoreaScience)</a> ·
+  <a href="https://www.motir.go.kr/attach/down/095a2dda9c864e1d90d751f7668a1117/b3da9b80f086a1faea536a76b6a27d3a">산업통상부 자료 — 배전단 유연접속 언급</a> ·
+  <a href="https://pandapower.readthedocs.io/">pandapower 문서</a> ·
+  <a href="https://opendss.epri.com/">OpenDSS (EPRI)</a> ·
+  <a href="https://dss-extensions.org/OpenDSSDirect.py/">OpenDSSDirect.py</a> ·
+  <a href="https://www.gridlabd.org/">GridLAB-D</a> ·
+  IEC 60255-151 (과전류 보호 반한시 특성) · IEC 61968 / 61970 (CIM) · IEC 61850 · IEEE 1815 (DNP3) · IEC 60870-5-104 · IEEE 2030.5 · IEEE 1547-2018 · IEC 62351 ·
+  <a href="https://sunspec.org/">SunSpec Alliance</a>
+</footer>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const fmt=(x,d=2)=>Number(x).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify(v))}catch(e){return {}}}
+
+/* ---------- nav scroll spy ---------- */
+const navLinks=$$('#nav a');
+function spy(){let cur=null;for(const a of navLinks){const s=document.querySelector(a.getAttribute('href'));if(s&&s.getBoundingClientRect().top<120)cur=a}navLinks.forEach(a=>a.classList.toggle('on',a===cur))}
+window.addEventListener('scroll',spy,{passive:true});
+
+/* ---------- 1. roadmap ---------- */
+const RM=[
+ {st:'1. 전기 기초',sub:'물리',sk:[
+  ['ph','3상 · 페이저 · P/Q/S',1,'교류 전압·전류를 크기와 위상을 가진 복소수(phasor)로 다루고, 유효전력 P·무효전력 Q·피상전력 S의 관계를 이해.','모든 계측값(kW, kvar, kVA, PF)이 이 관계로 얽혀 있습니다. 단위를 틀리면 화면 숫자가 3배·√3배 틀어집니다.',['phasor','PF','√3','kVA vs kW'],'#basics'],
+  ['pu','단위법 (per-unit)',1,'기준 용량·전압으로 모든 값을 무차원화. 변압기 양단 전압이 달라도 하나의 회로로 계산.','해석 엔진 입출력은 대부분 pu. 기준값(S_base, V_base) 관리가 버그의 온상.',['S_base','V_base','Z_base'],'#basics'],
+  ['dv','임피던스 · 전압강하',1,'선로 R+jX와 조류(P,Q)로 전압이 얼마나 떨어지거나 오르는지.','ΔV≈(RP+XQ)/V² 한 줄로 역조류 과전압, Volt-VAR 원리, 호스팅 용량의 직관을 얻습니다.',['R/X 비','전압강하','전압상승'],'#basics'],
+  ['sym','대칭좌표법 (영상/정상/역상)',2,'불평형 3상을 세 개의 평형 성분으로 분해하는 해석 기법.','지락 고장전류 계산, OCGR 정정, 불평형률 계산에 필요.',['zero sequence','3I₀','불평형'],null]]},
+ {st:'2. 설비 · 계통 구조',sub:'하드웨어',sk:[
+  ['ss','변전소 (MTr, OLTC, CB)',1,'154/22.9kV 주변압기, 부하 시 탭 절환(OLTC), 인출 차단기.','송출전압·탭 위치·차단기 상태는 ADMS의 가장 기본 입력이자 제어 대상.',['MTr','OLTC','CB','모선'],'#structure'],
+  ['dl','배전선로 · 개폐기 · 리클로저',1,'가공/지중 선로, 자동화개폐기, 리클로저, 퓨즈, 주상변압기.','설비 종류별로 차단 능력(부하 개폐 vs 고장 차단)이 달라 제어 로직이 달라집니다.',['리클로저','섹셔널라이저','LBS','COS/퓨즈'],'#structure'],
+  ['rad','방사상 운영 · 연계점 · 다분할다연계',1,'평소엔 연계점을 열어 트리 구조로 운영, 고장 시 연계점으로 절체.','토폴로지가 스위치 상태에 따라 바뀌는 동적 그래프라는 것이 배전 소프트웨어의 본질.',['tie switch','NO/NC','radial'],'#structure'],
+  ['gnd','22.9kV-Y 다중접지',2,'3상4선 Y결선, 중성선 다중접지, 단상 부하는 상-중성선 13.2kV.','상(phase) 정보와 불평형을 데이터 모델에 반드시 담아야 하는 이유.',['다중접지','중성선','단상 분기'],'#structure'],
+  ['vr','전압조정 (SVR, 커패시터)',2,'선로 중간 자동전압조정기(SVR), 무효전력 보상 커패시터 뱅크.','VVO 최적화의 제어 변수. 탭 조작 횟수 = 설비 수명.',['SVR','Cap bank','LDC'],'#voltage']]},
+ {st:'3. 계통 해석',sub:'알고리즘',sk:[
+  ['pf','조류계산 (BFS / Newton-Raphson)',1,'주어진 부하·발전에서 각 지점 전압과 선로 전류를 구하는 비선형 방정식 풀이.','거의 모든 응용 기능(FLISR 여유용량, VVO, 호스팅 용량)이 조류계산을 내부에서 호출.',['BFS','NR','수렴','PQ/PV bus'],'#voltage'],
+  ['ub','3상 불평형 해석',2,'상별(abc) 임피던스 행렬로 각 상을 따로 계산.','단상 PV·EV가 한 상에 몰리면 평형 해석으론 과전압을 못 봅니다.',['abc model','Zabc','불평형률'],'#compare'],
+  ['sc','단락전류 계산',2,'고장 종류별(3상, 선간, 1선지락) 고장전류 크기.','보호기기 정정·차단용량 검토, DER 기여분 반영.',['IEC 60909','fault level'],'#protection'],
+  ['hc','호스팅 용량 (Hosting Capacity)',2,'전압·열용량·보호 제약을 넘지 않고 연계 가능한 최대 DER 용량.','접속대기 해소의 핵심 계산. 위치 의존적이라 지도형 결과가 됨.',['hosting capacity','과전압','열용량'],'#voltage'],
+  ['qsts','시계열 해석 (QSTS)',3,'15분·1시간 해상도로 1년치 조류를 연속 계산.','탭 조작 횟수, 출력제어량 같은 "시간 누적" 지표는 스냅샷 해석으론 못 구합니다.',['QSTS','8760h'],'#compare']]},
+ {st:'4. 보호',sub:'안전',sk:[
+  ['oc','과전류 보호 · TCC · CTI',1,'반한시 곡선으로 고장전류가 클수록 빨리 차단, 상하위 기기는 CTI 간격으로 협조.','보호 정정 DB와 협조 검토 도구를 만들 때의 기본.',['OCR','OCGR','TMS','pickup'],'#protection'],
+  ['rc','재폐로 · 리클로저 시퀀스',2,'일시 고장 대응 자동 재투입, fast/delay 곡선, lockout.','FLISR는 lockout 신호를 트리거로 시작합니다.',['reclose','lockout','fuse saving'],'#protection'],
+  ['derp','DER의 보호 영향 · 단독운전 방지',2,'blinding, sympathetic trip, anti-islanding.','DER 연계 검토와 DERMS 제어 로직의 제약 조건.',['blinding','islanding','ride-through'],'#protection']]},
+ {st:'5. 운영 애플리케이션',sub:'ADMS',sk:[
+  ['topo','토폴로지 처리 (Network Tracing)',1,'스위치 상태 → 전기적 섬과 공급 경로 계산.','모든 기능의 첫 단계. 그래프 탐색과 증분 갱신 성능이 관건.',['BFS/DFS','island','tracing'],'#apps'],
+  ['fl','FLISR',1,'고장 탐지·분리·복구 자동화.','상태 머신 + 그래프 + 조류 제약 + 안전 제어의 종합 문제.',['FI','isolation','restoration'],'#flisr'],
+  ['se','배전 상태추정 (DSSE)',2,'적은 계측 + 의사계측으로 전체 상태 추정.','데이터 품질이 낮은 현실에서 "그럴듯한 현재 상태"를 만드는 엔진.',['WLS','pseudo-measurement','bad data'],'#apps'],
+  ['vvo','VVO / CVR',2,'탭·커패시터·인버터 Q 조정으로 손실/소비 최소화.','이산 변수가 있는 최적화 + 실시간 제어 루프.',['VVO','CVR','MINLP'],'#apps'],
+  ['rec','계통 재구성',3,'개폐기 조합 변경으로 손실·부하 균형 최적화.','조합 최적화(spanning tree) 문제.',['reconfiguration','branch exchange'],'#apps'],
+  ['oms','OMS · 신뢰도 지수',2,'정전 범위 추론, 작업 관리, SAIDI/SAIFI.','고객 신고·AMI 이벤트를 토폴로지로 묶는 추론 로직.',['SAIDI','SAIFI','outage prediction'],'#arch']]},
+ {st:'6. 데이터 · 통신',sub:'통합',sk:[
+  ['cim','CIM (IEC 61968/61970)',1,'설비·연결·측정의 표준 모델과 교환 포맷.','시스템 간 연계(GIS→ADMS 등)의 공용어. Terminal/ConnectivityNode 구조 숙지.',['CIM','CGMES','RDF/XML'],'#data'],
+  ['dnp','DNP3 · IEC 60870-5-104',1,'제어센터-원격소 SCADA 프로토콜.','포인트 매핑, 이벤트·품질 플래그, 명령 처리.',['DNP3','104','IOA','SBO'],'#data'],
+  ['61850','IEC 61850',2,'변전소 자동화 객체 모델, GOOSE/MMS.','SCL 파일 파싱, 변전소 데이터 통합.',['LN','SCL','GOOSE'],'#data'],
+  ['der-p','Modbus · SunSpec · IEEE 2030.5',2,'인버터·DER 현장/원격 통신.','DER 감시·제어 게이트웨이 개발.',['SunSpec','2030.5','PKI'],'#data'],
+  ['ts','시계열 · 데이터 품질',1,'SCADA/AMI 시계열 저장·정렬·결측 처리.','실무 시간의 절반은 데이터 정제입니다.',['timestamp','quality flag','TSDB'],'#data'],
+  ['gis','GIS 설비 데이터',2,'위치·연결·상 정보의 원천.','현장-모델 불일치 검출 파이프라인.',['GIS','connectivity','상 정보'],'#data']]},
+ {st:'7. 시스템 · 보안',sub:'플랫폼',sk:[
+  ['arch','SCADA / DAS / ADMS / DERMS 구조',1,'각 시스템의 역할과 경계.','내가 만드는 모듈이 어느 계층인지, 누구와 어떤 인터페이스로 말하는지.',['ADMS','DERMS','OMS'],'#arch'],
+  ['safe','제어 안전 (SBO, 인터록)',1,'선택 후 실행, 인터록, 권한, 이중 승인.','소프트웨어 버그가 물리 사고로 이어지는 지점.',['SBO','interlock','audit log'],'#pitfall'],
+  ['sec','사이버보안 · IEC 62351',2,'망분리, 인증, 암호화, 보안 감사.','국가 기반시설 보안 요구사항 충족.',['IEC 62351','망분리','RBAC'],'#data'],
+  ['ha','고가용성 · 시뮬레이션 환경',2,'이중화, 장애 전환, 운영 모델 복제 시뮬레이터.','24×365 무중단 + 안전한 검증 환경.',['hot standby','DTS'],'#arch']]},
+ {st:'8. DER · 미래',sub:'확장',sk:[
+  ['inv','인버터 기능 (Volt-VAR 등)',2,'IEEE 1547-2018 계열 인버터 고급 기능: Volt-VAR, Volt-Watt, ride-through.','DERMS가 배포하는 설정값의 의미를 알아야 합니다.',['Volt-VAR','Volt-Watt','IEEE 1547'],'#voltage'],
+  ['vpp','DERMS ↔ VPP · 시장 연계',2,'배전 제약을 지키며 집합자원 운영.','<a href="../distributed-energy/index.html">DER 도메인 페이지</a>로 이어지는 영역.',['VPP','flexibility','유연접속'],'#apps'],
+  ['ai','예측 · AI',3,'부하·발전 예측, 이상 탐지, 고장 예측.','좋은 예측도 결국 정확한 토폴로지·데이터 위에서만 쓸모 있습니다.',['forecasting','anomaly'],'#apps']]}
+];
+const rmDone=store('dgd-rm');let rmTotal=0;
+const rmBox=$('#rm');
+RM.forEach(g=>{const d=document.createElement('div');d.className='stage';d.innerHTML='<h4>'+g.st+' <small>'+g.sub+'</small></h4>';
+ g.sk.forEach(s=>{rmTotal++;const b=document.createElement('button');b.className='sk';b.dataset.id=s[0];b.innerHTML=s[1]+'<span class="lv">L'+s[2]+'</span>';if(rmDone[s[0]])b.classList.add('done');b.onclick=()=>showSk(s,b);d.appendChild(b)});rmBox.appendChild(d)});
+function rmProg(){const n=Object.values(rmDone).filter(Boolean).length;$('#rmBar').style.width=(n/rmTotal*100)+'%';$('#rmTxt').textContent='학습 완료 '+n+' / '+rmTotal}
+function showSk(s,b){$$('.sk').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ const box=$('#skInfo');box.innerHTML='<b style="font-size:17px">'+s[1]+'</b> <span class="pill">L'+s[2]+'</span><p><b>무엇:</b> '+s[3]+'</p><p><b>개발자에게 왜:</b> '+s[4]+'</p><p class="kw"><b>키워드:</b> '+s[5].map(k=>'<code>'+k+'</code>').join('')+'</p>'+(s[6]?'<p><a href="'+s[6]+'">→ 이 페이지에서 체험/읽기</a></p>':'');
+ const t=document.createElement('button');t.className='btn'+(rmDone[s[0]]?'':' pri');t.textContent=rmDone[s[0]]?'완료 취소':'학습 완료';t.onclick=()=>{rmDone[s[0]]=!rmDone[s[0]];store('dgd-rm',rmDone);b.classList.toggle('done',!!rmDone[s[0]]);rmProg();showSk(s,b)};box.appendChild(t)}
+rmProg();
+
+/* ---------- 2. single line diagram ---------- */
+const SLD={
+ center:['ADMS / DAS 운영센터','FRTU·리클로저·변전소 RTU에서 계측과 상태를 수집(DNP3 등)하고, 원격 개폐·탭 제어 명령을 보냅니다. 조류계산·FLISR·VVO 같은 응용 기능이 여기서 돕니다.'],
+ mtr:['주변압기(MTr) + OLTC','154kV → 22.9kV 강압. OLTC(On-Load Tap Changer)로 부하가 걸린 상태에서 탭을 바꿔 22.9kV 모선 전압을 조정. 한 뱅크에 여러 D/L이 물립니다. 역조류가 커지면 변압기 용량·탭 제어 로직도 다시 봐야 합니다.'],
+ bus:['22.9kV 모선','여러 배전선로(D/L)가 나가는 공통 연결점. 이 모선 전압이 선로 전압 프로파일의 출발점(시뮬레이터의 "송출전압").'],
+ cb:['인출 차단기(CB) + OCR/OCGR','선로 인출구의 차단기와 과전류/지락 계전기. 선로 고장 시 최후의 보루. 재폐로 기능을 갖기도 합니다.'],
+ rec:['리클로저 (Recloser)','고장전류를 차단할 수 있고 자동 재폐로하는 선로용 보호기기. 일시 고장은 재투입으로 자동 복구, 영구 고장이면 lockout.'],
+ sw:['자동화개폐기 (Automated switch)','원격 제어되는 부하개폐기. 고장전류는 차단 못 하지만(부하 전류만 개폐) FRTU를 통해 고장 표시(FI)와 원격 개방/투입으로 FLISR의 핵심 역할.'],
+ svr:['SVR (선로전압조정기)','긴 선로 중간에서 탭으로 전압을 다시 올리거나 내림. 역조류 시 방향 판단(양방향 모드) 설정이 중요.'],
+ tie:['연계점 (Tie switch, 상시개방 NO)','이웃 D/L과 이어진 개폐기. 평소 열어 둬서 방사상 유지, 고장·작업 시 닫아 부하를 넘깁니다. 동시에 양쪽이 닫혀 루프가 되지 않도록 조작 순서 관리.'],
+ dgcb:['연계 차단기 (DER 측)','발전소가 계통과 분리될 수 있게 하는 차단기. 단독운전 방지·계통 이상 시 분리.'],
+ pvplant:['태양광 발전소 (특고압 연계)','22.9kV에 직접 연계되는 MW급 DER. 낮에 역조류와 선로 전압 상승의 주원인. 출력제어·무효전력 제어 대상(DERMS).'],
+ ptr:['주상변압기 (Pole transformer)','22.9kV(단상은 상-중성선 13.2kV) → 220/380V. 탭이 고정(무부하 탭)이라 실시간 조정이 안 됩니다 → 저압 전압 품질은 특고압 운영과 탭 선정으로 관리.'],
+ home:['고객 (Customer)','저압 공급 고객. 정전 고객 수·신뢰도 지수(SAIDI/SAIFI)의 기준 단위.'],
+ ami:['AMI (스마트미터)','15분 등 간격 사용량·전압·정전 이벤트 수집. 관측이 부족한 배전의 귀중한 센서. MDMS를 거쳐 ADMS/OMS로.'],
+ roofpv:['지붕 태양광 (저압 연계)','저압에 붙는 소형 DER. 개별로는 작지만 한 상에 몰리면 저압 과전압·불평형.'],
+ ev:['EV 충전기 · ESS','큰 부하이자 유연성 자원. 충전 시간 이동, V2G 역송 등 양방향.'],
+ frtu:['FRTU · FI (고장표시기)','Feeder RTU: 개폐기 옆 단말. 전압·전류 계측, 고장전류 통과 여부(FI)를 운영센터로 보고하고 원격 명령을 수행.']};
+$$('.sld .eq').forEach(g=>g.addEventListener('click',()=>{$$('.sld .eq').forEach(x=>x.classList.remove('on'));g.classList.add('on');const d=SLD[g.dataset.k];$('#sldInfo').innerHTML='<b>'+d[0]+'</b><br>'+d[1]}));
+
+/* ---------- 3. basics calculators ---------- */
+function calc3(){const V=+$('#c3V').value,I=+$('#c3I').value,pf=+$('#c3pf').value,sg=+$('#c3lag').value;$('#c3pfT').textContent=pf.toFixed(2);
+ const S=Math.sqrt(3)*V*I/1000,P=S*pf,th=Math.acos(pf),Q=S*Math.sin(th)*sg;
+ $('#c3out').innerHTML='S = <b>'+fmt(S,3)+'</b> MVA · P = <b>'+fmt(P,3)+'</b> MW · Q = <b>'+fmt(Q,3)+'</b> Mvar<br>θ = '+fmt(th*180/Math.PI*sg,1)+'° · V<sub>LN</sub> = '+fmt(V/Math.sqrt(3),2)+' kV';
+ const svg=$('#phasor');svg.innerHTML='';const ox=40,oy=100;
+ el('line',{x1:ox,y1:oy,x2:280,y2:oy,class:'gl'},svg);el('line',{x1:ox,y1:10,x2:ox,y2:190,class:'gl'},svg);
+ el('line',{x1:ox,y1:oy,x2:ox+220,y2:oy,stroke:'var(--ac)','stroke-width':3},svg);el('text',{x:ox+222,y:oy-6},svg,'V');
+ const L=170,a=-th*sg;el('line',{x1:ox,y1:oy,x2:ox+L*Math.cos(a),y2:oy-L*Math.sin(a),stroke:'var(--ac2)','stroke-width':3},svg);
+ el('text',{x:ox+L*Math.cos(a)+4,y:oy-L*Math.sin(a)+(sg>0?12:-4)},svg,'I');
+ el('text',{x:ox+60,y:oy+(sg>0?28:-18)},svg,'θ='+fmt(th*180/Math.PI,1)+'° '+(sg>0?'(I가 V보다 뒤짐)':'(I가 V보다 앞섬)'))}
+['#c3V','#c3I','#c3pf','#c3lag'].forEach(s=>$(s).addEventListener('input',calc3));
+function calcPu(){const S=+$('#puS').value,V=+$('#puV').value,R=+$('#puR').value,X=+$('#puX').value,L=+$('#puL').value,M=+$('#puM').value;
+ const Zb=V*V/S,Ib=S*1000/(Math.sqrt(3)*V);
+ $('#puOut').innerHTML='Z<sub>base</sub> = <b>'+fmt(Zb,3)+'</b> Ω · I<sub>base</sub> = <b>'+fmt(Ib,1)+'</b> A<br>선로 Z = '+fmt(R*L,3)+' + j'+fmt(X*L,3)+' Ω = <b>'+(R*L/Zb).toFixed(4)+' + j'+(X*L/Zb).toFixed(4)+'</b> pu<br>측정 전압 = <b>'+(M/V).toFixed(4)+'</b> pu'+(M/V>1.05?' <span style="color:var(--bad)">(1.05 초과)</span>':'')}
+['#puS','#puV','#puR','#puX','#puL','#puM'].forEach(s=>$(s).addEventListener('input',calcPu));
+function calcDv(){const P=+$('#dvP').value,Q=+$('#dvQ').value,L=+$('#dvL').value,R=0.182*L,X=0.391*L,V=22.9;
+ $('#dvPT').textContent=P+' MW';$('#dvQT').textContent=Q+' Mvar';$('#dvLT').textContent=L+' km';
+ const dv=(R*P+X*Q)/(V*V)*100;const rp=R*P/(V*V)*100,xq=X*Q/(V*V)*100;
+ $('#dvOut').innerHTML='<div><b>'+fmt(R,2)+' + j'+fmt(X,2)+'</b>선로 Z [Ω]</div><div><b>'+fmt(rp,2)+'%</b>R·P 항</div><div><b>'+fmt(xq,2)+'%</b>X·Q 항</div><div class="'+(dv<0?'bad':'good')+'"><b>'+(dv<0?'▲ '+fmt(-dv,2)+'% 상승':'▼ '+fmt(dv,2)+'% 강하')+'</b>말단 전압 변화(근사)</div>'}
+['#dvP','#dvQ','#dvL'].forEach(s=>$(s).addEventListener('input',calcDv));
+
+/* ---------- 4. BFS power flow ---------- */
+const C=(r,i)=>({r:r,i:i||0}),cadd=(a,b)=>C(a.r+b.r,a.i+b.i),csub=(a,b)=>C(a.r-b.r,a.i-b.i),cmul=(a,b)=>C(a.r*b.r-a.i*b.i,a.r*b.i+a.i*b.r),
+ cdiv=(a,b)=>{const d=b.r*b.r+b.i*b.i;return C((a.r*b.r+a.i*b.i)/d,(a.i*b.r-a.r*b.i)/d)},conj=a=>C(a.r,-a.i),cabs=a=>Math.hypot(a.r,a.i);
+// z[k]: impedance (pu) of branch into bus k (k=1..N, parent k-1). S[k]: net load (pu, +consumption). pv: {bus,p,mode,s}
+function bfs(N,z,Sload,Vs,pv){
+ let V=[];for(let k=0;k<=N;k++)V.push(C(Vs,0));
+ let q=0,it=0,Ib=[],err=1;
+ for(it=1;it<=300;it++){
+  if(pv&&pv.p>0){let tgt=0;const vpv=cabs(V[pv.bus]);
+   if(pv.mode==='fpf')tgt=-0.32868*pv.p;
+   else if(pv.mode==='vv'){const qmax=Math.sqrt(Math.max(0,pv.s*pv.s-pv.p*pv.p));tgt=-qmax*Math.min(1,Math.max(0,(vpv-1.01)/0.04))}
+   q=q+0.5*(tgt-q)}
+  const S=Sload.slice();if(pv&&pv.p>0)S[pv.bus]=csub(S[pv.bus],C(pv.p,q));
+  const Iinj=[C(0)];for(let k=1;k<=N;k++)Iinj.push(conj(cdiv(S[k],V[k])));
+  Ib=new Array(N+2).fill(null).map(()=>C(0));
+  for(let k=N;k>=1;k--)Ib[k]=cadd(Iinj[k],k<N?Ib[k+1]:C(0));
+  const nv=[C(Vs,0)];for(let k=1;k<=N;k++)nv.push(csub(nv[k-1],cmul(z[k],Ib[k])));
+  err=0;for(let k=0;k<=N;k++)err=Math.max(err,cabs(csub(nv[k],V[k])));V=nv;
+  if(err<1e-9&&it>2)break}
+ const flow=[null],loss=[];let L=0;
+ for(let k=1;k<=N;k++){flow.push(cmul(V[k-1],conj(Ib[k])));L+=Math.pow(cabs(Ib[k]),2)*z[k].r}
+ return {V:V.map(cabs),ang:V.map(v=>Math.atan2(v.i,v.r)*180/Math.PI),I:Ib.map(cabs),flow:flow,loss:L,it:it,q:q,conv:err<1e-6}}
+window.__bfs=bfs;
+const SB=10,VB=22.9,ZB=VB*VB/SB,IB=SB*1000/(Math.sqrt(3)*VB),ZKM=C(0.182,0.391),NSEC=10,IMAX=400;
+function feeder(len,loadMW,pvMW,pos,send,mode){
+ const zk=C(ZKM.r*len/NSEC/ZB,ZKM.i*len/NSEC/ZB),z=[null],S=[C(0)];
+ const pl=loadMW/NSEC/SB,ql=pl*0.32868;
+ for(let k=1;k<=NSEC;k++){z.push(zk);S.push(C(pl,ql))}
+ return bfs(NSEC,z,S,send,{bus:pos,p:pvMW/SB,mode:mode,s:pvMW/SB*1.1})}
+function vIn(){return{len:+$('#vLen').value,load:+$('#vLoad').value,pv:+$('#vPv').value,pos:+$('#vPos').value,send:+$('#vSend').value,mode:$('#vMode').value}}
+const MODE_TXT={pf1:'역률 1',fpf:'고정역률 0.95',vv:'Volt-VAR'};
+function vRun(){const p=vIn();
+ $('#vLenT').textContent=p.len+' km';$('#vLoadT').textContent=p.load+' MW';$('#vSendT').textContent=p.send.toFixed(3)+' pu';$('#vPvT').textContent=p.pv+' MW';$('#vPosT').textContent='#'+p.pos+' ('+fmt(p.len*p.pos/NSEC,1)+' km)';
+ const r=feeder(p.len,p.load,p.pv,p.pos,p.send,p.mode);
+ const vmax=Math.max(...r.V),vmin=Math.min(...r.V),imax=Math.max(...r.I.slice(1,NSEC+1))*IB,head=r.flow[1].r*SB;
+ const bad=vmax>1.05||vmin<0.95||imax>IMAX;
+ $('#vStat').innerHTML='<div class="'+(vmax>1.05?'bad':'good')+'"><b>'+vmax.toFixed(4)+'</b>최고 전압 (pu)</div><div class="'+(vmin<0.95?'bad':'good')+'"><b>'+vmin.toFixed(4)+'</b>최저 전압 (pu)</div><div class="'+(head<0?'bad':'')+'"><b>'+fmt(head,2)+' MW</b>변전소 인출 P '+(head<0?'(역송)':'')+'</div><div class="'+(imax>IMAX?'bad':'')+'"><b>'+fmt(imax,0)+' A</b>최대 선로 전류</div><div><b>'+fmt(r.loss*SB*1000,1)+' kW</b>선로 손실</div><div><b>'+fmt(r.q*SB,2)+' Mvar</b>PV 무효전력</div><div class="'+(bad?'bad':'good')+'"><b>'+(bad?'위반':'정상')+'</b>'+r.it+'회 반복 수렴</div>';
+ // voltage chart
+ const svg=$('#vChart');svg.innerHTML='';const W=720,H=260,l=50,rt=15,t=12,b=30,x=d=>l+(W-l-rt)*d/p.len,y=v=>t+(H-t-b)*(1.08-v)/0.16;
+ [0.92,0.95,1.0,1.05,1.08].forEach(v=>{el('line',{x1:l,x2:W-rt,y1:y(v),y2:y(v),class:'gl'},svg);el('text',{x:l-6,y:y(v)+4,'text-anchor':'end'},svg,v.toFixed(2))});
+ [0.95,1.05].forEach(v=>el('line',{x1:l,x2:W-rt,y1:y(v),y2:y(v),stroke:'var(--bad)','stroke-dasharray':'6 4','stroke-width':1.5},svg));
+ for(let k=0;k<=NSEC;k+=2){const d=p.len*k/NSEC;el('text',{x:x(d),y:H-10,'text-anchor':'middle'},svg,fmt(d,1)+'km')}
+ el('line',{x1:l,x2:l,y1:t,y2:H-b,class:'ax'},svg);el('line',{x1:l,x2:W-rt,y1:H-b,y2:H-b,class:'ax'},svg);
+ const pts=r.V.map((v,k)=>x(p.len*k/NSEC)+','+y(Math.max(0.92,Math.min(1.08,v)))).join(' ');
+ el('polyline',{points:pts,fill:'none',stroke:'var(--ac)','stroke-width':3},svg);
+ r.V.forEach((v,k)=>el('circle',{cx:x(p.len*k/NSEC),cy:y(Math.max(0.92,Math.min(1.08,v))),r:3.5,fill:v>1.05||v<0.95?'var(--bad)':'var(--ac)'},svg));
+ if(p.pv>0){const px=x(p.len*p.pos/NSEC);el('text',{x:px,y:t+12,'text-anchor':'middle','font-size':16},svg,'☀️')}
+ el('text',{x:l+4,y:t+12},svg,'변전소');
+ // flow chart
+ const f=$('#fChart');f.innerHTML='';const FH=130,ft=10,fb=22,mid=ft+(FH-ft-fb)/2;const pmax=Math.max(1,...r.flow.slice(1).map(s=>Math.abs(s.r*SB)));
+ el('line',{x1:l,x2:W-rt,y1:mid,y2:mid,class:'ax'},f);el('text',{x:l-6,y:ft+8,'text-anchor':'end'},f,'+'+fmt(pmax,1));el('text',{x:l-6,y:FH-fb,'text-anchor':'end'},f,'-'+fmt(pmax,1));el('text',{x:l-6,y:mid+4,'text-anchor':'end'},f,'0 MW');
+ for(let k=1;k<=NSEC;k++){const P=r.flow[k].r*SB,x0=x(p.len*(k-1)/NSEC)+3,w=x(p.len*k/NSEC)-x0-3,h=Math.abs(P)/pmax*(FH-ft-fb)/2;
+  el('rect',{x:x0,width:Math.max(1,w),y:P>=0?mid-h:mid,height:Math.max(0.5,h),fill:P>=0?'var(--ac2)':'var(--warn)',opacity:.85},f)}
+ el('text',{x:W-rt,y:FH-4,'text-anchor':'end'},f,'구간별 유효전력 조류 (위: 변전소→말단, 아래: 역조류)')}
+$$('#voltage input,#voltage select').forEach(e=>e.addEventListener('input',()=>{$('#hcOut').style.display='none';vRun()}));
+const PRE={noon:{vLoad:2,vPv:11,vPos:10,vSend:1.02,vMode:'pf1',vLen:12},peak:{vLoad:9,vPv:0,vPos:10,vSend:1.03,vMode:'pf1',vLen:12},vv:{vLoad:2,vPv:11,vPos:10,vSend:1.02,vMode:'vv',vLen:12}};
+$$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const s=PRE[b.dataset.pre];for(const k in s)$('#'+k).value=s[k];$('#hcOut').style.display='none';vRun()}));
+function hosting(mode){const p=vIn();let last=0,why='15MW 이상까지 제약 없음';
+ for(let mw=0.1;mw<=30.001;mw+=0.1){const r=feeder(p.len,p.load,mw,p.pos,p.send,mode);const vmax=Math.max(...r.V),imax=Math.max(...r.I.slice(1,NSEC+1))*IB;
+  if(vmax>1.05||imax>IMAX){why=vmax>1.05?'과전압(1.05pu 초과)':'선로 열용량('+IMAX+'A 초과)';return{mw:last,why:why}}last=mw}
+ return{mw:last,why:'30MW까지 제약 없음'}}
+$('#hcBtn').addEventListener('click',()=>{const o=$('#hcOut');const rows=['pf1','fpf','vv'].map(m=>{const h=hosting(m);return '<li>'+MODE_TXT[m]+': <b>'+fmt(h.mw,1)+' MW</b> — 제약: '+h.why+'</li>'}).join('');
+ const p=vIn();o.innerHTML='<b>현재 조건('+p.len+'km, 부하 '+p.load+'MW, 송출 '+p.send.toFixed(3)+'pu, 위치 #'+p.pos+')의 호스팅 용량</b><ul style="margin:6px 0">'+rows+'</ul><span class="muted">0.1MW씩 늘려 가며 조류계산을 반복해 처음 제약을 넘기 직전 값을 찾았습니다(단순 반복 탐색). 실제 산정은 시간대별 부하·여러 위치·보호 제약까지 봅니다.</span>';o.style.display='block'});
+
+/* ---------- 5. TCC ---------- */
+const CURVE={SI:[0.14,0.02],VI:[13.5,1],EI:[80,2]};
+function tt(I,p,tms,c){const m=I/p;if(m<=1)return Infinity;const k=CURVE[c];return tms*k[0]/(Math.pow(m,k[1])-1)}
+function tccRun(){const dn={p:+$('#pDnP').value,t:+$('#pDnT').value,c:$('#pDnC').value},up={p:+$('#pUpP').value,t:+$('#pUpT').value,c:$('#pUpC').value},If=+$('#pIf').value,cti=+$('#pCti').value,Imax=+$('#pMax').value;
+ $('#pDnPT').textContent=dn.p+' A';$('#pDnTT').textContent=dn.t.toFixed(2);$('#pUpPT').textContent=up.p+' A';$('#pUpTT').textContent=up.t.toFixed(2);$('#pIfT').textContent=If+' A';$('#pMaxT').textContent=Imax+' A';
+ const td=tt(If,dn.p,dn.t,dn.c),tu=tt(If,up.p,up.t,up.c),gap=tu-td;
+ let verdict,cls;if(!isFinite(td)&&!isFinite(tu)){verdict='둘 다 미동작';cls='bad'}else if(!isFinite(td)){verdict='하위 미동작 → 상위가 차단(범위 확대)';cls='bad'}else if(gap>=cti){verdict='협조 OK';cls='good'}else{verdict=gap<0?'상위가 먼저 동작!':'CTI 부족';cls='bad'}
+ // scan
+ const ng=[];let lo=Math.max(dn.p,up.p)*1.01;const steps=300;let cur=null;
+ for(let s=0;s<=steps;s++){const I=lo*Math.pow(Imax/lo,s/steps);if(I>Imax||lo>=Imax)break;const g=tt(I,up.p,up.t,up.c)-tt(I,dn.p,dn.t,dn.c);const bad=!(g>=cti);
+  if(bad&&!cur)cur=[I,I];if(bad&&cur)cur[1]=I;if(!bad&&cur){ng.push(cur);cur=null}}if(cur)ng.push(cur);
+ $('#pStat').innerHTML='<div><b>'+(isFinite(td)?td.toFixed(2)+' s':'—')+'</b>하위 동작시간</div><div><b>'+(isFinite(tu)?tu.toFixed(2)+' s':'—')+'</b>상위 동작시간</div><div class="'+cls+'"><b>'+(isFinite(gap)?gap.toFixed(2)+' s':'—')+'</b>간격 · '+verdict+'</div><div class="'+(ng.length?'bad':'good')+'"><b>'+(ng.length?ng.map(r=>Math.round(r[0])+'~'+Math.round(r[1])+'A').join(', '):'없음')+'</b>협조 실패 구간 (≤'+Imax+'A)</div>';
+ const svg=$('#tcc');svg.innerHTML='';const W=720,H=340,l=55,rt=15,t=10,b=32,X0=2,X1=Math.log10(20000),Y0=-2,Y1=2;
+ const x=I=>l+(W-l-rt)*(Math.log10(I)-X0)/(X1-X0),y=s=>t+(H-t-b)*(Y1-Math.log10(s))/(Y1-Y0);
+ ng.forEach(r=>el('rect',{x:x(r[0]),y:t,width:Math.max(2,x(r[1])-x(r[0])),height:H-t-b,fill:'var(--bad)',opacity:.13},svg));
+ [100,1000,10000].forEach(I=>{el('line',{x1:x(I),x2:x(I),y1:t,y2:H-b,class:'gl'},svg);el('text',{x:x(I),y:H-12,'text-anchor':'middle'},svg,I+'A')});
+ [200,500,2000,5000].forEach(I=>el('line',{x1:x(I),x2:x(I),y1:t,y2:H-b,class:'gl','stroke-dasharray':'2 3'},svg));
+ [0.01,0.1,1,10,100].forEach(s=>{el('line',{x1:l,x2:W-rt,y1:y(s),y2:y(s),class:'gl'},svg);el('text',{x:l-6,y:y(s)+4,'text-anchor':'end'},svg,s+'s')});
+ el('line',{x1:l,x2:l,y1:t,y2:H-b,class:'ax'},svg);el('line',{x1:l,x2:W-rt,y1:H-b,y2:H-b,class:'ax'},svg);
+ function curve(d,col){const pts=[];for(let s=0;s<=240;s++){const I=d.p*1.02*Math.pow(20000/(d.p*1.02),s/240);const T=tt(I,d.p,d.t,d.c);if(T<=100&&T>=0.01)pts.push(x(I).toFixed(1)+','+y(T).toFixed(1))}el('polyline',{points:pts.join(' '),fill:'none',stroke:col,'stroke-width':2.5},svg)}
+ curve(dn,'var(--ac2)');curve(up,'var(--ac)');
+ el('line',{x1:x(If),x2:x(If),y1:t,y2:H-b,stroke:'var(--fg)','stroke-dasharray':'5 4'},svg);el('text',{x:x(If)+4,y:t+12,fill:'var(--fg)'},svg,'고장전류 '+If+'A');
+ if(isFinite(td)&&td<=100)el('circle',{cx:x(If),cy:y(Math.max(td,0.01)),r:5,fill:'var(--ac2)'},svg);
+ if(isFinite(tu)&&tu<=100)el('circle',{cx:x(If),cy:y(Math.max(tu,0.01)),r:5,fill:'var(--ac)'},svg);
+ el('text',{x:W-rt-4,y:H-b-6,'text-anchor':'end'},svg,'전류 (log) →');el('text',{x:l+6,y:t+12},svg,'↑ 동작시간 (log)')}
+$$('#protection input,#protection select').forEach(e=>e.addEventListener('input',tccRun));
+
+/* ---------- 6. FLISR ---------- */
+const SECS=[['S1',900,1.2],['S2',700,1.0],['S3',600,0.9],['S4',500,0.8],['T3',400,0.6],['T2',600,0.9],['T1',800,1.1]];
+const DEVN=['CB1','SW1','SW2','SW3','TIE','SW5','SW4','CB2'],TIE=4;
+let FL;function flInit(){FL={closed:DEVN.map((_,i)=>i!==TIE),fi:DEVN.map(()=>false),fault:null,step:0,t:0,done:false,restored:0};if(flTimer){clearInterval(flTimer);flTimer=null}$('#flLog').innerHTML='';flLog('구간(선)을 클릭해 고장을 넣으세요. TIE는 상시개방 연계점입니다.');flDraw()}
+let flTimer=null;
+function energized(){const e=SECS.map(()=>false);if(FL.closed[0])for(let i=0;i<SECS.length;i++){e[i]=true;if(!FL.closed[i+1])break}
+ if(FL.closed[7])for(let i=SECS.length-1;i>=0;i--){e[i]=true;if(!FL.closed[i])break}
+ if(FL.fault!=null&&FL.step===0)e[FL.fault]=true;return e}
+function flLog(s,h){const d=document.createElement('div');if(h)d.className='h';d.textContent=s;$('#flLog').appendChild(d);$('#flLog').scrollTop=1e9}
+const DX=i=>40+i*130;
+function flDraw(){const svg=$('#flSvg');svg.innerHTML='';const e=energized();
+ el('text',{x:DX(0),y:150,'text-anchor':'middle'},svg,'⚡ 변전소 A');el('text',{x:DX(7),y:150,'text-anchor':'middle'},svg,'⚡ 변전소 B');
+ el('text',{x:(DX(0)+DX(4))/2,y:20,'text-anchor':'middle',fill:'var(--ac)'},svg,'D/L #1  →');el('text',{x:(DX(4)+DX(7))/2,y:20,'text-anchor':'middle',fill:'var(--ac)'},svg,'←  D/L #2');
+ SECS.forEach((s,i)=>{const cls='sec '+(FL.fault===i?'flt':e[i]?'on':'off');const ln=el('line',{x1:DX(i)+14,x2:DX(i+1)-14,y1:70,y2:70,class:cls},svg);
+  const hit=el('line',{x1:DX(i)+14,x2:DX(i+1)-14,y1:70,y2:70,stroke:'transparent','stroke-width':26,style:'cursor:pointer'},svg);hit.addEventListener('click',()=>flFault(i));
+  el('text',{x:(DX(i)+DX(i+1))/2,y:98,'text-anchor':'middle'},svg,s[0]+(FL.fault===i?' ⚡고장':''));el('text',{x:(DX(i)+DX(i+1))/2,y:114,'text-anchor':'middle',fill:'var(--mut)'},svg,s[1]+'호 / '+s[2]+'MW')});
+ DEVN.forEach((n,i)=>{const g=el('g',{class:'dev '+(FL.closed[i]?'c':'o')+(FL.fi[i]?' fi':'')},svg);el('rect',{x:DX(i)-11,y:59,width:22,height:22,rx:i===0||i===7?2:5},g);el('text',{x:DX(i),y:48,'text-anchor':'middle'},g,n+(FL.fi[i]?' FI':''))});
+ const out=SECS.reduce((a,s,i)=>a+(e[i]?0:s[1]),0);
+ $('#flStat').innerHTML='<div class="'+(out?'bad':'good')+'"><b>'+out.toLocaleString()+'</b>정전 고객(호)</div><div class="good"><b>'+FL.restored.toLocaleString()+'</b>자동 복구 고객</div><div><b>'+(FL.fault==null?'—':FL.t+' s')+'</b>경과(예시)</div><div><b>'+(FL.fault==null?'대기':FL.done?'완료':'단계 '+FL.step)+'</b>FLISR 상태</div>'}
+function flFault(i){flInit();FL.fault=i;flLog('t=0s  구간 '+SECS[i][0]+'에 영구 고장(단락) 발생!','h');flDraw()}
+function feederOf(i){return i<TIE?{src:0,dir:1}:{src:7,dir:-1}}
+function flNext(){if(FL.fault==null){flLog('먼저 구간을 클릭해 고장을 넣으세요.');return}if(FL.done)return;
+ const f=FL.fault,{src,dir}=feederOf(f),up=dir>0?f:f+1,dn=dir>0?f+1:f;FL.step++;
+ if(FL.step===1){FL.closed[src]=false;FL.t=15;flLog('[1] 보호 동작: '+DEVN[src]+' 트립 → 재폐로 시도 → 고장 지속 → Lockout. D/L #'+(dir>0?1:2)+' 전체 정전.','h')}
+ else if(FL.step===2){for(let d=src;d!==up+dir;d+=dir)FL.fi[d]=true;FL.t=30;flLog('[2] FI 수집: 고장전류가 지나간 개폐기 = '+DEVN.filter((_,d)=>FL.fi[d]).join(', ')+' (FRTU가 운영센터로 보고)','h')}
+ else if(FL.step===3){FL.t=40;flLog('[3] 고장 구간 판정: 마지막 FI 개폐기('+DEVN[up]+')와 FI 없는 다음 개폐기('+DEVN[dn]+') 사이 = '+SECS[f][0],'h')}
+ else if(FL.step===4){const ops=[];if(up!==src){FL.closed[up]=false;ops.push(DEVN[up])}if(dn!==TIE&&dn!==0&&dn!==7){FL.closed[dn]=false;ops.push(DEVN[dn])}FL.t=60;
+  flLog('[4] 고장 구간 분리: '+(ops.length?ops.join(', ')+' 원격 개방':'추가 개방 불필요')+(dn===TIE?' (하류 쪽은 이미 상시개방 TIE)':'')+(up===src?' (상류 쪽은 트립된 '+DEVN[src]+')':''),'h')}
+ else if(FL.step===5){FL.t=75;if(up!==src){FL.closed[src]=true;let n=0;for(let i=dir>0?0:6;i!==f;i+=dir)n+=SECS[i][1];FL.restored+=n;flLog('[5] 상위 구간 복구: '+DEVN[src]+' 재투입 → '+n+'호 복구','h')}else flLog('[5] 고장이 차단기 바로 아래 구간 → 상위 복구 대상 없음','h')}
+ else if(FL.step===6){FL.t=90;const dead=[];for(let i=f+dir;i>=0&&i<SECS.length&&(dir>0?i<TIE:i>=TIE);i+=dir)dead.push(i);
+  if(!dead.length){flLog('[6] 하위 건전 구간 없음 (고장 구간이 연계점 바로 옆)','h')}
+  else{const cap=+$('#flCap').value,need=dead.reduce((a,i)=>a+SECS[i][2],0);
+   if(need<=cap+1e-9){FL.closed[TIE]=true;const n=dead.reduce((a,i)=>a+SECS[i][1],0);FL.restored+=n;flLog('[6] 하위 구간 '+dead.map(i=>SECS[i][0]).join(',')+' 부하 '+need.toFixed(1)+'MW ≤ 상대 선로 여유 '+cap+'MW → TIE 투입, '+n+'호 복구','h')}
+   else{const rev=dead.slice().reverse();let sum=0,take=[];for(const i of rev){if(sum+SECS[i][2]<=cap+1e-9){sum+=SECS[i][2];take.push(i)}else break}
+    if(!take.length)flLog('[6] 하위 부하 '+need.toFixed(1)+'MW > 여유 '+cap+'MW, TIE 옆 구간도 수용 불가 → 자동 복구 보류(운전원 판단/현장 출동)','h');
+    else{const last=take[take.length-1],bd=dir>0?last:last+1;FL.closed[bd]=false;FL.closed[TIE]=true;const n=take.reduce((a,i)=>a+SECS[i][1],0);FL.restored+=n;
+     flLog('[6] 하위 부하 '+need.toFixed(1)+'MW > 여유 '+cap+'MW → 부하 분할: '+DEVN[bd]+' 개방 후 TIE 투입, '+take.map(i=>SECS[i][0]).join(',')+' ('+sum.toFixed(1)+'MW, '+n+'호)만 복구','h')}}}}
+ else{FL.done=true;const e=energized();const out=SECS.reduce((a,s,i)=>a+(e[i]?0:s[1]),0);const all=SECS.reduce((a,s,i)=>a+((dir>0?i<TIE:i>=TIE)?s[1]:0),0);
+  flLog('[완료] 약 '+FL.t+'초(예시) 만에 '+FL.restored+'호 자동 복구. 남은 정전 '+out+'호는 고장 수리 후 복구. FLISR이 없었다면 '+all+'호가 현장 순회·수동 조작이 끝날 때까지 정전.','h');if(flTimer){clearInterval(flTimer);flTimer=null}}
+ flDraw()}
+$('#flNext').addEventListener('click',flNext);
+$('#flReset').addEventListener('click',()=>flInit());
+$('#flAuto').addEventListener('click',()=>{if(FL.fault==null){flFault(2)}if(flTimer)return;flTimer=setInterval(()=>{flNext();if(FL.done&&flTimer){clearInterval(flTimer);flTimer=null}},1100)});
+$('#flCap').addEventListener('input',()=>{$('#flCapT').textContent=$('#flCap').value+' MW'});$('#flCapT').textContent=$('#flCap').value+' MW';
+
+/* ---------- 7. code tabs ---------- */
+$$('[data-cb]').forEach(cb=>{const btns=[...cb.querySelectorAll('.tabs button[data-t]')],panes=[...cb.querySelectorAll('[data-p]')];
+ btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.classList.toggle('on',x===b));panes.forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
+ cb.querySelector('.cp').addEventListener('click',e=>{const p=panes.find(p=>!p.hidden);const txt=p.querySelector('pre code').textContent;const done=()=>{e.target.textContent='✅ 복사됨';setTimeout(()=>e.target.textContent='📋 복사',1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>fb());else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove();done()}})});
+
+/* ---------- 8. timeline ---------- */
+$$('#krTl .it').forEach(it=>it.addEventListener('click',e=>{if(e.target.tagName!=='A')it.classList.toggle('open')}));
+
+/* ---------- 9. checklist ---------- */
+const CHK=['3상 전력 S=√3·V·I와 P/Q/PF 관계를 설명할 수 있다','pu 변환(Z_base, I_base)을 손으로 계산할 수 있다','ΔV≈(RP+XQ)/V²로 역조류 과전압과 Volt-VAR 원리를 설명할 수 있다','방사상 운영·연계점·다분할다연계의 이유를 안다','BFS 조류계산을 직접 구현하고 라이브러리 결과와 비교해 봤다','반한시 곡선·TCC·CTI로 보호협조를 검토할 수 있다','DER가 보호에 주는 영향(blinding, 단독운전)을 안다','FLISR 단계(탐지→분리→상위 복구→하위 절체)를 설명할 수 있다','CIM의 Terminal/ConnectivityNode 구조와 토폴로지 처리를 이해한다','DNP3/104/61850/SunSpec/2030.5 중 우리 시스템이 쓰는 것을 안다','부호 규약·단위·타임스탬프·품질 플래그를 인터페이스에 명시한다','제어 명령 안전장치(SBO, 인터록, 권한)를 설계에 반영한다'];
+const chk=store('dgd-chk');const cb=$('#chk');
+CHK.forEach((t,i)=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"'+(chk[i]?' checked':'')+'>'+t;l.querySelector('input').addEventListener('change',e=>{chk[i]=e.target.checked;store('dgd-chk',chk);chkProg()});cb.appendChild(l)});
+function chkProg(){const n=CHK.filter((_,i)=>chk[i]).length;$('#chkBar').style.width=(n/CHK.length*100)+'%';$('#chkTxt').textContent=n+' / '+CHK.length+' 완료'}chkProg();
+
+/* ---------- 10. quiz ---------- */
+const QZ=[
+ ['배전선로를 평소 방사상(radial)으로 운영하는 가장 큰 이유는?',['전선을 아끼려고','고장전류 방향이 일정해 보호협조가 단순해지므로','전압을 높이려고','통신이 쉬워서'],1,'루프로 운영하면 고장전류가 양방향에서 들어와 방향성 보호 등 복잡한 보호가 필요합니다. 그래서 연계점을 열어 두고 고장·작업 때만 절체합니다.'],
+ ['선로 말단에 큰 태양광이 연계되고 낮에 부하가 작다. 말단 전압은?',['내려간다','변하지 않는다','올라간다','주파수만 변한다'],2,'역조류가 생기면 ΔV≈(RP+XQ)/V²에서 P가 음수 → 말단 전압이 상승합니다. 시뮬레이터 "봄 낮 경부하" 프리셋 참고.'],
+ ['과전압 상황에서 인버터가 무효전력을 "흡수"(Q<0)하면?',['X·Q 항이 전압 상승을 상쇄해 전압이 내려간다','유효전력이 늘어난다','주파수가 올라간다','아무 효과 없다'],0,'Volt-VAR 제어의 원리입니다. 대가로 선로 전류·손실이 약간 늘 수 있습니다.'],
+ ['CIM에서 설비(ACLineSegment, Switch 등)끼리 연결을 표현하는 방법은?',['설비가 서로를 직접 참조','Terminal이 ConnectivityNode를 참조','GIS 좌표가 같으면 연결','이름 규칙으로 연결'],1,'Equipment → Terminal → ConnectivityNode 구조 덕분에 스위치 상태가 바뀌어도 모델은 그대로, 토폴로지 처리만 다시 하면 됩니다.'],
+ ['하위 리클로저와 상위 OCR의 동작시간 간격이 CTI보다 작으면?',['정전 범위가 줄어든다','상위 기기도 함께/먼저 동작해 정전 범위가 커질 수 있다','고장전류가 줄어든다','재폐로가 빨라진다'],1,'협조 실패입니다. TCC 시뮬레이터에서 고장전류를 4000A 이상으로 올리면 빨간 구간이 보입니다.'],
+ ['배전 상태추정(DSSE)이 송전보다 어려운 주된 이유는?',['전압이 낮아서','계측점이 적어 관측 불가 구간이 많아서','주파수가 달라서','설비가 적어서'],1,'그래서 AMI·부하 프로파일 기반 의사계측(pseudo-measurement)을 섞어 추정합니다.'],
+ ['FLISR에서 하위 건전 구간을 이웃 선로로 넘기기 전에 반드시 확인할 것은?',['상대 선로의 여유용량·전압 제약','고객 이름','GIS 색상','통신 속도만'],0,'여유가 부족하면 과부하로 상대 선로까지 트립될 수 있어 부하 분할이 필요합니다. FLISR 시뮬레이터의 여유용량 슬라이더로 확인해 보세요.']];
+const qb=$('#quizBox');
+QZ.forEach((q,qi)=>{const d=document.createElement('div');d.className='q card';d.innerHTML='<b>Q'+(qi+1)+'. '+q[0]+'</b>';
+ q[1].forEach((o,oi)=>{const b=document.createElement('button');b.className='btn opt';b.textContent=o;b.addEventListener('click',()=>{d.querySelectorAll('.opt').forEach((x,xi)=>{x.classList.remove('right','wrong');if(xi===q[2])x.classList.add('right')});if(oi!==q[2])b.classList.add('wrong');d.querySelector('.ex').style.display='block'});d.appendChild(b)});
+ const ex=document.createElement('div');ex.className='ex';ex.textContent='💡 '+q[3];d.appendChild(ex);qb.appendChild(d)});
+
+/* ---------- init ---------- */
+calc3();calcPu();calcDv();vRun();tccRun();flInit();spy();
+})();
+</script>
+</body>
+</html>
