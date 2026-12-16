@@ -388,7 +388,7 @@ footer a{word-break:break-all}
 <section id="data">
   <h2>10. 데이터 모델 · 통신 프로토콜</h2>
   <h3>CIM (Common Information Model) — 배전 소프트웨어의 공용어</h3>
-  <p>IEC TC57이 만든 전력 설비·운영 정보 모델. <b>IEC 61970</b>(EMS·송전 중심 기본 모델, 61970-301), <b>IEC 61968</b>(배전 관리 확장·시스템 간 메시지), <b>IEC 62325</b>(시장). 핵심 아이디어는 설비를 서로 직접 연결하지 않고 <b>Equipment → Terminal → ConnectivityNode</b>로 연결하는 것 — 이 덕분에 개폐기 상태가 바뀌어도 모델은 그대로 두고 토폴로지만 다시 계산할 수 있습니다. (<a href="#code">실전 코드</a>의 CIM·토폴로지 탭 참고)</p>
+  <p>IEC TC57이 만든 전력 설비·운영 정보 모델. <b>IEC 61970</b>(EMS·송전 중심 기본 모델, 61970-301), <b>IEC 61968</b>(배전 관리 확장·시스템 간 메시지), <b>IEC 62325</b>(시장). 핵심 아이디어는 설비를 서로 직접 연결하지 않고 <b>Equipment → Terminal → ConnectivityNode</b>로 연결하는 것 — 이 덕분에 개폐기 상태가 바뀌어도 모델은 그대로 두고 토폴로지만 다시 계산할 수 있습니다. (<a href="#code">실전 코드</a>의 CIM·토폴로지 탭 참고 · 자세한 내용은 <a href="../cim-data-model/index.html">CIM 데이터 모델 페이지</a>)</p>
   <div class="tblwrap"><table>
     <tr><th>프로토콜/표준</th><th>어디서</th><th>특징</th><th>개발 시 포인트</th></tr>
     <tr><td><b>DNP3</b> (IEEE 1815)</td><td>운영센터 ↔ FRTU·RTU·리클로저</td><td>북미 계열 SCADA 표준. 이벤트 보고(unsolicited), 타임스탬프, 품질 플래그(quality flags)</td><td>정적 데이터 vs 이벤트 버퍼, 클래스 0/1/2/3 폴링, Secure Authentication</td></tr>
