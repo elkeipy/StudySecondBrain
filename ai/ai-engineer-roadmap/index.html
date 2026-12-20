@@ -210,7 +210,7 @@ footer a{word-break:break-all}
 
 <section id="rag">
   <h2>5. RAG: 검색해서 프롬프트에 넣기</h2>
-  <p><b>RAG(Retrieval-Augmented Generation)</b>는 질문과 관련된 문서를 먼저 <b>검색</b>하고, 그 내용을 프롬프트에 붙여 모델이 <b>근거를 보고</b> 답하게 하는 패턴입니다. 파이프라인은 <b>수집 → 청킹(chunking) → 임베딩(embedding) → 인덱싱(벡터 DB) → 검색 → (리랭킹) → 프롬프트 조립 → 생성 → 평가</b>입니다. 성능을 좌우하는 건 대부분 <b>생성이 아니라 검색</b>입니다.</p>
+  <p><b>RAG(Retrieval-Augmented Generation)</b>는 질문과 관련된 문서를 먼저 <b>검색</b>하고, 그 내용을 프롬프트에 붙여 모델이 <b>근거를 보고</b> 답하게 하는 패턴입니다. 파이프라인은 <b>수집 → 청킹(chunking) → 임베딩(embedding) → 인덱싱(벡터 DB) → 검색 → (리랭킹) → 프롬프트 조립 → 생성 → 평가</b>입니다. 성능을 좌우하는 건 대부분 <b>생성이 아니라 검색</b>입니다. 단계별 상세 설명과 실험은 <a href="../rag/index.html">RAG 페이지</a>에 있습니다.</p>
   <div class="card">
     <div class="row">
       <label>질문 <select id="ragQ"></select></label>
